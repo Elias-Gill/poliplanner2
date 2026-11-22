@@ -196,3 +196,47 @@ html.dark .discovery-icon {
 html.dark .discovery-guide:hover {
     color: var(--color-primary-400);
 }
+
+/* First-visit welcome overlay */
+#dashboard-welcome {
+    z-index: 100;
+}
+
+#dashboard-welcome[hidden] {
+    display: none;
+}
+
+.welcome-panel {
+    max-height: min(90vh, 52rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Welcome overlay accents */
+.welcome-offline {
+    background: #fdf3e1;
+    border: 1px solid #edc98a;
+    color: #3a2f1e;
+}
+
+html.dark .welcome-offline {
+    background: #3a2f1e;
+    border-color: #b4894a;
+    color: #fdf3e1;
+}
+
+.welcome-offline-icon {
+    color: #f87171;
+}
+
+html.dark .welcome-offline-icon {
+    color: #fca5a5;
+}
+
+.welcome-offline-text {
+    color: #4a3a22;
+}
+
+html.dark .welcome-offline-text {
+    color: #fdf3e1;
+}
