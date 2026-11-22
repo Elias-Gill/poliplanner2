@@ -14,6 +14,8 @@ import (
 var funcMap = template.FuncMap{
 	"TitleCase":    TitleCase,
 	"MarshallJson": MarshallJson,
+	"navTools":     NavTools,
+	"navGuides":    NavGuides,
 	"dict": func(values ...any) (map[string]any, error) {
 		// Crear un mapa vacío
 		dict := make(map[string]any)

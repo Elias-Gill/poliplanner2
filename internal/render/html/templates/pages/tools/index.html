@@ -51,203 +51,42 @@
 
     <!-- Cards de herramientas -->
     <div class="grid gap-4 sm:grid-cols-2">
-      <!-- Calculadora de Notas -->
-      <a
-        href="/tools/calculator"
-        class="card group flex flex-col gap-3 p-6 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg dark:hover:shadow-gray-900/40 transition-all duration-200">
-        <div class="flex items-center gap-3">
+      {{ range navTools }}
+        <a
+          href="{{ .Href }}"
+          class="card group flex flex-col gap-3 p-6 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg dark:hover:shadow-gray-900/40 transition-all duration-200">
+          <div class="flex items-center gap-3">
+            <span
+              class="flex items-center justify-center w-10 h-10 rounded-sm bg-primary-50 dark:bg-primary-950/80 text-primary-500 dark:text-primary-400 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/60 transition-colors">
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24"
+                aria-hidden="true">
+                {{ .Icon }}
+              </svg>
+            </span>
+            <h2
+              class="text-base font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+              {{ .Title }}
+            </h2>
+          </div>
+          <p class="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
+            {{ .Description }}
+          </p>
           <span
-            class="flex items-center justify-center w-10 h-10 rounded-sm bg-primary-50 dark:bg-primary-950/80 text-primary-500 dark:text-primary-400 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/60 transition-colors">
-            <!-- Icono de Calculadora -->
-            <svg
-              class="text-lg"
-              width="1em"
-              height="1em"
-              fill="currentColor"
-              viewBox="0 0 16 16">
+            class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
+            Abrir herramienta
+            <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
               <path
-                d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z" />
-              <path
-                d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z" />
+                fill-rule="evenodd"
+                d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
             </svg>
           </span>
-          <h2
-            class="text-base font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-            Calculadora Académica
-          </h2>
-        </div>
-        <p class="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
-          Simulá tus promedios ponderados, calculá qué puntaje necesitás para
-          habilitar exámenes finales y proyectá tus calificaciones del semestre.
-        </p>
-        <span
-          class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
-          Usar calculadora
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path
-              fill-rule="evenodd"
-              d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-          </svg>
-        </span>
-      </a>
-
-      <!-- Malla Curricular Interactiva -->
-      <a
-        href="/tools/interactive_graph"
-        class="card group flex flex-col gap-3 p-6 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg dark:hover:shadow-gray-900/40 transition-all duration-200">
-        <div class="flex items-center gap-3">
-          <span
-            class="flex items-center justify-center w-10 h-10 rounded-sm bg-primary-50 dark:bg-primary-950/80 text-primary-500 dark:text-primary-400 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/60 transition-colors">
-            <!-- Icono de Grafo / Diagrama / Red -->
-            <svg
-              class="text-lg"
-              width="1em"
-              height="1em"
-              fill="currentColor"
-              viewBox="0 0 16 16">
-              <path
-                d="M6 3.5a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1-5 0M0 13.5a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1-5 0m11 0a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1-5 0" />
-              <path
-                d="M4.1 11.7a3.5 3.5 0 0 1 1.8-4.8l2.1 1.2a1.5 1.5 0 0 0-.7 2l-3.2 1.6zm7.8 0-3.2-1.6a1.5 1.5 0 0 0-.7-2l2.1-1.2a3.5 3.5 0 0 1 1.8 4.8z" />
-            </svg>
-          </span>
-          <h2
-            class="text-base font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-            Malla Curricular Interactiva
-          </h2>
-        </div>
-        <p class="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
-          Explorá visualmente las materias de tu carrera, analizá
-          prerrequisitos, correlatividades y trazá tu camino hacia la
-          graduación.
-        </p>
-        <span
-          class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
-          Abrir gráfico
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path
-              fill-rule="evenodd"
-              d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-          </svg>
-        </span>
-      </a>
-
-      <!-- Historial de Ofrecimientos -->
-      <a
-        href="/tools/course-offering-history"
-        class="card group flex flex-col gap-3 p-6 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg dark:hover:shadow-gray-900/40 transition-all duration-200">
-        <div class="flex items-center gap-3">
-          <span
-            class="flex items-center justify-center w-10 h-10 rounded-sm bg-primary-50 dark:bg-primary-950/80 text-primary-500 dark:text-primary-400 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/60 transition-colors">
-            <svg
-              class="text-lg"
-              width="1em"
-              height="1em"
-              fill="currentColor"
-              viewBox="0 0 16 16">
-              <path
-                d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0m.5 12.5a.5.5 0 0 1-1 0V7.707L5.354 9.854a.5.5 0 0 1-.708-.708l3-3a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 7.707z" />
-            </svg>
-          </span>
-          <h2
-            class="text-base font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-            Historial de Secciones
-          </h2>
-        </div>
-        <p class="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
-          Analizá la evolución de las secciones, docentes y exámenes de tus
-          materias en los últimos periodos académicos.
-        </p>
-        <span
-          class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
-          Ver historial
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path
-              fill-rule="evenodd"
-              d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-          </svg>
-        </span>
-      </a>
-
-      <!-- Historial de Docentes -->
-      <a
-        href="/tools/teacher-history"
-        class="card group flex flex-col gap-3 p-6 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg dark:hover:shadow-gray-900/40 transition-all duration-200">
-        <div class="flex items-center gap-3">
-          <span
-            class="flex items-center justify-center w-10 h-10 rounded-sm bg-primary-50 dark:bg-primary-950/80 text-primary-500 dark:text-primary-400 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/60 transition-colors">
-            <!-- Icono de Docente -->
-            <svg
-              class="text-lg"
-              width="1em"
-              height="1em"
-              fill="currentColor"
-              viewBox="0 0 16 16">
-              <path
-                d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0" />
-              <path
-                d="M8 9a5 5 0 0 0-5 5v.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V14a5 5 0 0 0-5-5m0 1a4 4 0 0 1 4 4H4a4 4 0 0 1 4-4" />
-            </svg>
-          </span>
-          <h2
-            class="text-base font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-            Historial de Docentes
-          </h2>
-        </div>
-        <p class="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
-          Buscá cualquier docente y consultá las materias, secciones, horarios y
-          exámenes que fue impartiendo a lo largo de los periodos académicos.
-        </p>
-        <span
-          class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
-          Ver historial
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path
-              fill-rule="evenodd"
-              d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-          </svg>
-        </span>
-      </a>
-
-      <!-- Planillas Excel -->
-      <a
-        href="/tools/excel-list"
-        class="card group flex flex-col gap-3 p-6 hover:border-primary-400 dark:hover:border-primary-500 hover:shadow-lg dark:hover:shadow-gray-900/40 transition-all duration-200">
-        <div class="flex items-center gap-3">
-          <span
-            class="flex items-center justify-center w-10 h-10 rounded-sm bg-primary-50 dark:bg-primary-950/80 text-primary-500 dark:text-primary-400 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/60 transition-colors">
-            <!-- Icono de Planilla -->
-            <svg
-              class="text-lg"
-              width="1em"
-              height="1em"
-              fill="currentColor"
-              viewBox="0 0 16 16">
-              <path
-                d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z" />
-              <path
-                d="M4.5 8a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5A.5.5 0 0 1 4.5 8m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5" />
-            </svg>
-          </span>
-          <h2
-            class="text-base font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-            Historial de Planillas Excel
-          </h2>
-        </div>
-        <p class="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
-          Consultá las últimas planillas de horarios y de laboratorios
-          sincronizadas, con su estado y fecha de parseo.
-        </p>
-        <span
-          class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
-          Ver planillas
-          <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
-            <path
-              fill-rule="evenodd"
-              d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
-          </svg>
-        </span>
-      </a>
+        </a>
+      {{ end }}
     </div>
   </div>
 {{ end }}

@@ -53,8 +53,105 @@
       </nav>
     </div>
 
-    <!-- Toggle de tema -->
-    <div class="flex items-center gap-3 ml-auto">
+    <!-- Herramientas y tema -->
+    <div
+      class="nav-menu flex items-center gap-3 ml-auto"
+      x-data="{ navMenuOpen: false }"
+      @keydown.escape.window="navMenuOpen = false">
+      <button
+        type="button"
+        @click="navMenuOpen = !navMenuOpen"
+        :aria-expanded="navMenuOpen"
+        aria-haspopup="true"
+        aria-label="Herramientas y guías"
+        class="nav-menu-toggle inline-flex items-center gap-2 px-2.5 py-2 rounded-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors cursor-pointer">
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 6h4v4H4V6zm12 0h4v4h-4V6zM10 14h4v4h-4v-4zM8 8h8M6 10v2a2 2 0 002 2h1M18 10v2a2 2 0 01-2 2h-1" />
+        </svg>
+        <span class="text-sm font-medium">Herramientas</span>
+        <svg
+          class="w-3.5 h-3.5 text-gray-400 dark:text-gray-500"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div
+        x-show="navMenuOpen"
+        x-cloak
+        x-transition.origin.top.right
+        @click.outside="navMenuOpen = false"
+        class="nav-menu-panel">
+        <div class="nav-menu-grid">
+          <div>
+            <p class="nav-menu-heading">Herramientas</p>
+            {{ range navTools }}
+              <a href="{{ .Href }}" class="nav-menu-item">
+                <span class="nav-menu-icon">
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    {{ .Icon }}
+                  </svg>
+                </span>
+                <span class="min-w-0">
+                  <span class="nav-menu-title">{{ .Title }}</span>
+                  <span class="nav-menu-desc">{{ .Description }}</span>
+                </span>
+              </a>
+            {{ end }}
+          </div>
+
+          <div>
+            <p class="nav-menu-heading">Guías</p>
+            {{ range navGuides }}
+              <a href="{{ .Href }}" class="nav-menu-item">
+                <span class="nav-menu-icon">
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    {{ .Icon }}
+                  </svg>
+                </span>
+                <span class="min-w-0">
+                  <span class="nav-menu-title">{{ .Title }}</span>
+                  <span class="nav-menu-desc">{{ .Description }}</span>
+                </span>
+              </a>
+            {{ end }}
+          </div>
+        </div>
+
+        <div class="nav-menu-footer">
+          <a href="/tools">Ver todas las herramientas</a>
+          <a href="/guides">Ver todas las guías</a>
+        </div>
+      </div>
+
       {{ template "fragments/theme-toggle" "theme-toggle-header" }}
     </div>
   </header>
