@@ -1,0 +1,26 @@
+{{ define "fragments/no_account_notice" }}
+  <div class="no-account-notice">
+    <svg
+      class="w-4 h-4 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      viewBox="0 0 24 24"
+      aria-hidden="true">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span>
+      {{ if .Text }}
+        {{ .Text }}
+      {{ else }}
+        No necesitás cuenta para usar esta herramienta.
+      {{ end }}
+      {{ if .Href }}
+        <a class="no-account-link" href="{{ .Href }}">{{ .LinkText }}</a>
+      {{ end }}
+    </span>
+  </div>
+{{ end }}

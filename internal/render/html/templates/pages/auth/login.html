@@ -111,6 +111,10 @@
         </button>
       </form>
 
+      <div class="mt-6">
+        {{ template "fragments/no_account_notice" (dict "Text" "Para calcular notas, ver la malla o consultar historiales no necesitás iniciar sesión." "Href" "/tools/" "LinkText" "Ir a las herramientas") }}
+      </div>
+
       <div class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
         ¿No tenés cuenta?
         <a
