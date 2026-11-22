@@ -128,9 +128,6 @@ html.dark .lp-btn--light:hover {
     --access-strong-accent: var(--color-primary-500);
     --access-strong-title: var(--color-primary-900);
     --access-strong-text: var(--color-primary-800);
-    --access-strong-tag-bg: var(--color-primary-50);
-    --access-strong-tag-border: var(--color-primary-300);
-    --access-strong-tag-text: var(--color-primary-800);
     position: relative;
     overflow: hidden;
     background: var(--color-primary-800);
@@ -146,9 +143,6 @@ html.dark .lp-band--hero {
     --access-strong-accent: var(--color-primary-400);
     --access-strong-title: #f4f4f5;
     --access-strong-text: #d4d4d8;
-    --access-strong-tag-bg: #18181b;
-    --access-strong-tag-border: #52525b;
-    --access-strong-tag-text: #e4e4e7;
     background: #09090b;
 }
 
@@ -274,27 +268,8 @@ html.dark .lp-band--footer {
         0 10px 30px var(--access-shadow);
 }
 
-.lp-access-tag {
-    align-self: flex-start;
-    padding: 0.15rem 0.45rem;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 0.25rem;
-    background: rgba(255, 255, 255, 0.08);
-    color: rgba(230, 237, 245, 0.8);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.lp-access--open .lp-access-tag {
-    border-color: var(--access-strong-tag-border);
-    background: var(--access-strong-tag-bg);
-    color: var(--access-strong-tag-text);
-}
-
 .lp-access-title {
-    margin: 0.75rem 0 0;
+    margin: 0;
     color: #ffffff;
     font-size: 1.2rem;
     font-weight: 750;
@@ -550,8 +525,6 @@ html.dark .lp-row-link--sky .lp-row-icon {
     font-weight: 700;
     letter-spacing: -0.01em;
 }
-
-/* ---------- Public access: no-account emphasis ---------- */
 
 .lp-topbar-link {
     padding: 0.4rem 0.25rem;

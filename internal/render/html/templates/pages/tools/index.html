@@ -49,10 +49,6 @@
       </p>
     </div>
 
-    <div class="mb-6">
-      {{ template "fragments/no_account_notice" (dict "Text" "Ninguna de estas herramientas requiere cuenta.") }}
-    </div>
-
     <!-- Cards de herramientas -->
     <div class="grid gap-4 sm:grid-cols-2">
       {{ range navTools }}
@@ -76,7 +72,6 @@
               class="text-base font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
               {{ .Title }}
             </h2>
-            <span class="no-account-badge">Sin cuenta</span>
           </div>
           <p class="text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
             {{ .Description }}
