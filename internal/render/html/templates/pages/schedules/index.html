@@ -1,6 +1,8 @@
 {{ define "custom_head" }}
   <script src="/static/vendor/htmx/htmx.min.js" defer></script>
   <script src="/static/js/schedule_builder.js?1"></script>
+  <script src="/static/js/schedule_welcome.js?1" defer></script>
+  <link rel="stylesheet" href="/static/css/schedule_welcome.css?1" />
 {{ end }}
 
 {{ define "custom_tags" }}
@@ -30,7 +32,11 @@
         Arma tu Horario
       </h1>
       <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5">
-        Agregá materias de distintas carreras a tu borrador
+        Agregá materias de
+        <span class="font-semibold text-emerald-600 dark:text-emerald-400"
+          >distintas carreras</span
+        >
+        a tu borrador
       </p>
     </div>
 
@@ -60,7 +66,8 @@
                   {{ .Name }} ({{ .Code }})
                 {{ else }}
                   {{ .Code }}
-                {{ end }}
+              
+  {{ end }}
               </option>
             {{ end }}
           </select>
@@ -87,13 +94,6 @@
             </svg>
             <p class="text-sm text-gray-600 dark:text-zinc-300 font-medium">
               Seleccioná una carrera arriba para ver las materias disponibles.
-            </p>
-            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-1">
-              ¡Podés agregar
-              <span class="font-black text-gray-900 dark:text-zinc-100"
-                >materias de varias carreras</span
-              >
-              a tu horario!
             </p>
           </div>
         </div>
@@ -323,4 +323,111 @@
     </div>
   </div>
 
+  <!-- Introducción para crear horarios (solo la primera vez) -->
+  <div
+    id="schedule-welcome"
+    hidden
+    class="fixed inset-0 z-50 flex items-center justify-center p-3">
+    <div class="absolute inset-0 bg-black/60" data-schedule-welcome-backdrop></div>
+
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="schedule-welcome-title"
+      class="schedule-welcome-panel card relative w-full max-w-4xl p-6 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <span class="eyebrow">Antes de empezar</span>
+          <h2
+            id="schedule-welcome-title"
+            class="text-2xl font-bold text-gray-900 dark:text-zinc-100 mt-1">
+            Cómo armar tu horario
+          </h2>
+          <p class="text-sm text-gray-500 dark:text-zinc-400 mt-2 leading-relaxed">
+            Estas tres cosas te van a ahorrar problemas al elegir materias.
+          </p>
+        </div>
+        <button
+          type="button"
+          data-schedule-welcome-dismiss
+          aria-label="Cerrar"
+          class="shrink-0 w-8 h-8 inline-flex items-center justify-center rounded-sm text-gray-400 hover:text-gray-600 dark:hover:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <ol class="mt-6 space-y-4">
+        <li class="flex items-start gap-3">
+          <span
+            class="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-full bg-primary-50 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300 text-xs font-bold">
+            1
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-gray-900 dark:text-zinc-100">
+              Podés agregar materias de
+              <span class="text-emerald-600 dark:text-emerald-400"
+                >distintas carreras</span
+              >
+            </p>
+            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+              Agregá materias de una carrera y después cambiá el selector a
+              otra. Las materias que ya habías agregado se mantienen en el
+              borrador.
+            </p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3">
+          <span
+            class="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-full bg-primary-50 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300 text-xs font-bold">
+            2
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-gray-900 dark:text-zinc-100">
+              Usá la malla de tu periodo
+            </p>
+            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+              Revisá si te corresponde una malla anterior o la actual, por
+              ejemplo 2008 o 2026. Los horarios y aulas cambian entre mallas.
+            </p>
+          </div>
+        </li>
+        <li class="flex items-start gap-3">
+          <span
+            class="shrink-0 w-7 h-7 inline-flex items-center justify-center rounded-full bg-primary-50 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300 text-xs font-bold">
+            3
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-gray-900 dark:text-zinc-100">
+              No valida choques de horario
+            </p>
+            <p class="text-xs text-gray-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
+              La herramienta no te avisa de superposiciones ni recomienda
+              combinaciones. Solo refleja lo que vas seleccionando para que
+              armes el horario como prefieras.
+            </p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="mt-6 flex justify-end">
+        <button
+          type="button"
+          data-schedule-welcome-dismiss
+          class="btn btn-primary px-5 py-2.5 text-sm">
+          Empezar
+        </button>
+      </div>
+    </div>
+  </div>
   {{ end }}

@@ -1,0 +1,14 @@
+/* First-visit introduction for the schedule builder */
+#schedule-welcome {
+    z-index: 100;
+}
+
+#schedule-welcome[hidden] {
+    display: none;
+}
+
+.schedule-welcome-panel {
+    max-height: min(90vh, 44rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
