@@ -1,6 +1,18 @@
 {
-    "latest": "2.1.2",
+    "latest": "2.1.3",
     "entries": [
+        {
+            "version": "2.1.3",
+            "date": "2026-10-29",
+            "important": false,
+            "title": "Ajustes visuales y corrección de errores",
+            "changes": [
+                "Tutoriales de inicio en el dashboard y en la pantalla de creacion de horarios.",
+                "Corrección de un bug grafico en el dashboard.",
+                "Mejoras visuales en la landing page.",
+                "Mayor enfasis a las herramientas, guias y capacidades de uso sin conexion de PoliPlanner."
+            ]
+        },
         {
             "version": "2.1.2",
             "date": "2026-10-29",
