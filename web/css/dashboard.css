@@ -8,12 +8,15 @@
 .dash-tabs {
     display: flex;
     align-items: stretch;
-    border-bottom: 1px solid var(--app-line);
 }
 
 .dash-tab {
-    flex: 1 1 0%;
-    padding: 0.5rem 0.25rem;
+    flex: 0 0 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.5rem 0.5rem;
     font-size: 11px;
     font-weight: 600;
     line-height: 1rem;
@@ -125,9 +128,9 @@ html.dark .dash-subtab-active:hover {
     display: none;
 }
 
-/* Schedule button: on mobile it caps its width so the title is not squeezed */
+/* Schedule button: on mobile it caps its width so the tabs keep their space */
 .dash-header-btn {
-    max-width: 55%;
+    max-width: 35%;
 }
 
 @media (min-width: 640px) {

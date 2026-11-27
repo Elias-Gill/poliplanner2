@@ -1,8 +1,7 @@
 {{ define "dashboard/schedule_labs" }}
   <div class="p-4 md:p-5 bg-white dark:bg-zinc-900">
     {{ $hasLabs := false }}
-    <div
-      class="grid grid-cols-1 md:grid-cols-2 gap-4 md:max-h-[480px] md:overflow-y-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       {{ range .Info }}
         {{ if .Labs }}
           {{ $hasLabs = true }}
