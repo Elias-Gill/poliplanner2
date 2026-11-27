@@ -11,7 +11,7 @@
 }
 
 .dash-tab {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -53,6 +53,14 @@ html.dark .dash-tab-active,
 html.dark .dash-tab-active:hover {
     color: var(--color-primary-300);
     border-bottom-color: var(--color-primary-400);
+}
+
+/* Four tabs have to fit next to the schedule selector on small screens. */
+@media (max-width: 639px) {
+    .dash-tab {
+        padding: 0.5rem 0.25rem;
+        font-size: 10.5px;
+    }
 }
 
 /* Clases / Laboratorios selector inside the schedule card */

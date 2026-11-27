@@ -23,24 +23,30 @@ function loadFullCalendar() {
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('examScheduleApp', () => ({
-        showCalendarModal: false,
         selectedExamId: null,
         calendar: null,
         themeObserver: null,
         highlightTimer: null,
+        onViewChangeListener: null,
 
         init() {
-            // Any close path (buttons, overlay) tears the calendar down so the
-            // x-if container can be dropped without leaving stale instances.
-            this.$watch('showCalendarModal', (open) => {
-                if (!open) this.teardownCalendar();
+            this.onViewChangeListener = (event) => {
+                const detail = event.detail || {};
+                if (detail.view !== 'calendario') return;
+                this.openCalendar(detail.examId || null);
+            };
+            window.addEventListener('dashboard:view', this.onViewChangeListener);
+
+            // Covers initial loads and HTMX swaps where the calendar tab is already active.
+            this.$nextTick(() => {
+                const panel = this.$root.querySelector('[data-dash-panel="calendario"]');
+                if (panel && !panel.hasAttribute('hidden')) {
+                    this.openCalendar();
+                }
             });
         },
 
-        async openCalendarModal(examId = null) {
-            this.selectedExamId = examId;
-            this.showCalendarModal = true;
-
+        async openCalendar(examId = null) {
             await this.$nextTick();
 
             try {
@@ -50,17 +56,33 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            this.teardownCalendar();
-            this.initCalendar();
+            if (!this.calendar) {
+                this.initCalendar();
+            } else {
+                this.calendar.updateSize();
+            }
 
             if (examId && this.calendar) {
-                this.applyCalendarEventHighlight(examId);
-                const events = this.calendar.getEvents();
-                const target = events.find((e) => e.id === String(examId));
+                this.selectedExamId = examId;
+
+                const target = this.calendar
+                    .getEvents()
+                    .find((e) => e.id === String(examId));
                 if (target && target.start) {
                     this.calendar.gotoDate(target.start);
                 }
+
+                this.applyCalendarEventHighlight(examId);
             }
+        },
+
+        showExamInCalendar(examId) {
+            this.selectedExamId = examId;
+            window.dispatchEvent(
+                new CustomEvent('dashboard:show-view', {
+                    detail: { view: 'calendario', examId: examId }
+                })
+            );
         },
 
         initCalendar() {
@@ -77,7 +99,9 @@ document.addEventListener('alpine:init', () => {
 
             let initialDate;
             if (events && events.length > 0) {
-                const sorted = [...events].sort((a, b) => new Date(a.start) - new Date(b.start));
+                const sorted = [...events].sort(
+                    (a, b) => new Date(a.start) - new Date(b.start)
+                );
                 initialDate = sorted[0].start;
             }
 
@@ -101,8 +125,11 @@ document.addEventListener('alpine:init', () => {
 
                 eventClick: (info) => {
                     this.selectedExamId = info.event.id;
-                    this.showCalendarModal = false;
-
+                    window.dispatchEvent(
+                        new CustomEvent('dashboard:show-view', {
+                            detail: { view: 'examenes', examId: info.event.id }
+                        })
+                    );
                     this.applyListHighlight(info.event.id);
                 }
             });
@@ -139,13 +166,13 @@ document.addEventListener('alpine:init', () => {
 
         applyCalendarEventHighlight(id) {
             this.$nextTick(() => {
-                document.querySelectorAll(".fc-highlighted-event").forEach((el) => {
-                    el.classList.remove("fc-highlighted-event");
+                document.querySelectorAll('.fc-highlighted-event').forEach((el) => {
+                    el.classList.remove('fc-highlighted-event');
                 });
 
                 const eventEls = document.querySelectorAll(`.fc-exam-event-${id}`);
                 eventEls.forEach((el) => {
-                    el.classList.add("fc-highlighted-event");
+                    el.classList.add('fc-highlighted-event');
                 });
             });
         },
@@ -166,6 +193,10 @@ document.addEventListener('alpine:init', () => {
 
         destroy() {
             if (this.highlightTimer) clearTimeout(this.highlightTimer);
+            if (this.onViewChangeListener) {
+                window.removeEventListener('dashboard:view', this.onViewChangeListener);
+                this.onViewChangeListener = null;
+            }
             this.teardownCalendar();
         }
     }));

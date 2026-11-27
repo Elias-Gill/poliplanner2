@@ -16,11 +16,11 @@
 {{ define "custom_head" }}
   <script src="/static/js/dashboard.js?2" defer></script>
   <script src="/static/js/dashboard_welcome.js?3" defer></script>
-  <script src="/static/js/calendar.js?3"></script>
+  <script src="/static/js/calendar.js?4"></script>
   <script src="/static/vendor/htmx/htmx.min.js" defer></script>
-  <script src="/static/js/dashboard_tabs.js?3" defer></script>
+  <script src="/static/js/dashboard_tabs.js?4" defer></script>
 
-  <link rel="stylesheet" href="/static/css/dashboard.css?14" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?15" />
 {{ end }}
 
 {{ define "content" }}
@@ -200,13 +200,20 @@
     <div
       class="flex items-end justify-between gap-2 border-b border-gray-200 dark:border-zinc-800">
       {{ if and .Schedules .ActiveSchedule }}
-        <nav class="dash-tabs" aria-label="Vistas del dashboard">
+        <nav class="dash-tabs min-w-0" aria-label="Vistas del dashboard">
           <button
             type="button"
             class="dash-tab dash-tab-active"
             data-dash-view="horario"
             aria-pressed="true">
             Semana
+          </button>
+          <button
+            type="button"
+            class="dash-tab"
+            data-dash-view="calendario"
+            aria-pressed="false">
+            Calendario
           </button>
           <button
             type="button"
@@ -243,7 +250,9 @@
             stroke-width="2"
             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
-        <span id="active-schedule-title" class="truncate min-w-0"
+        <span
+          id="active-schedule-title"
+          class="hidden sm:inline truncate min-w-0"
           >{{ if .ActiveSchedule }}
             {{ range .Schedules }}
               {{ if eq .ID $.SelectedID }}{{ .Title }}{{ end }}

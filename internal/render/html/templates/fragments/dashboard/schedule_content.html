@@ -1,5 +1,8 @@
 {{ define "dashboard/schedule_content" }}
-  <div id="dashboard-content" class="mt-4 space-y-4 md:space-y-6">
+  <div
+    id="dashboard-content"
+    x-data="examScheduleApp()"
+    class="mt-4 space-y-4 md:space-y-6">
     <!-- Tarjeta unificada: horario de clases / laboratorios -->
     <div
       data-dash-panel="horario"
@@ -91,6 +94,15 @@
       <div data-dash-subpanel="labs" id="vista_labs" hidden>
         {{ template "dashboard/schedule_labs" . }}
       </div>
+    </div>
+
+    <!-- Calendario de Exámenes -->
+    <div
+      id="vista_calendario"
+      data-dash-panel="calendario"
+      class="transition-colors"
+      hidden>
+      {{ template "dashboard/schedule_calendar" . }}
     </div>
 
     <!-- Cronograma de Exámenes -->

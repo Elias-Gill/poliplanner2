@@ -1,40 +1,5 @@
 {{ define "dashboard/schedule_exams" }}
-  <link rel="stylesheet" href="/static/css/calendar.css?2" />
-
-  <div
-    x-data="examScheduleApp()"
-    class="card shadow-2xs overflow-hidden transition-colors">
-    <!-- JSON Data for FullCalendar -->
-    <script type="application/json" x-ref="eventsData">
-    [
-      {{ $comma := false }}
-      {{ range $i, $e := .Exams.Partial1 }}
-        {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "p1-{{ $i }}", "title": "{{ $e.CourseName | js }} (1° Parcial)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#2563eb" }
-          {{ $comma = true }}
-        {{ end }}
-      {{ end }}
-      {{ range $i, $e := .Exams.Partial2 }}
-        {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "p2-{{ $i }}", "title": "{{ $e.CourseName | js }} (2° Parcial)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#4f46e5" }
-          {{ $comma = true }}
-        {{ end }}
-      {{ end }}
-      {{ range $i, $e := .Exams.Final1 }}
-        {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "f1-{{ $i }}", "title": "{{ $e.CourseName | js }} (1° Final)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#d97706" }
-          {{ $comma = true }}
-        {{ end }}
-      {{ end }}
-      {{ range $i, $e := .Exams.Final2 }}
-        {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "f2-{{ $i }}", "title": "{{ $e.CourseName | js }} (2° Final)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#dc2626" }
-          {{ $comma = true }}
-        {{ end }}
-      {{ end }}
-    ]
-    </script>
-
+  <div class="card shadow-2xs overflow-hidden transition-colors">
     <!-- Header Principal -->
     <div
       class="p-4 bg-primary-700 dark:bg-zinc-900 border-b border-primary-800 dark:border-zinc-800 flex items-center justify-between gap-4">
@@ -64,24 +29,6 @@
           </p>
         </div>
       </div>
-
-      <button
-        @click="openCalendarModal()"
-        type="button"
-        class="shrink-0 inline-flex items-center gap-1.5 bg-white/10 dark:bg-zinc-800 hover:bg-white/20 dark:hover:bg-zinc-700/60 text-white dark:text-zinc-200 border border-white/15 dark:border-zinc-700 px-2.5 py-1.5 rounded-xs text-xs font-medium cursor-pointer transition-all shadow-2xs">
-        <svg
-          class="w-3.5 h-3.5 text-primary-200 dark:text-primary-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 012-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span>Ver Calendario</span>
-      </button>
     </div>
 
     <!-- Contenido general: sin scroll propio, usa el de la página -->
@@ -167,57 +114,6 @@
       {{ end }}
     </div>
 
-    <!-- Modal del Calendario Integrado -->
-    <template x-if="showCalendarModal">
-      <div
-        class="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/60">
-        <div class="absolute inset-0" @click="showCalendarModal = false"></div>
-
-        <div
-          class="relative w-full max-w-4xl bg-white dark:bg-zinc-900 rounded-xs shadow-2xl border border-gray-200 dark:border-zinc-800 overflow-hidden z-10 flex flex-col max-h-[90dvh]">
-          <div
-            class="px-4 py-3 bg-white dark:bg-zinc-900 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <svg
-                class="w-4 h-4 text-primary-600 dark:text-primary-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 012-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <h3 class="text-xs font-bold text-gray-900 dark:text-zinc-100">
-                Calendario de Exámenes
-              </h3>
-            </div>
-
-            <button
-              @click="showCalendarModal = false"
-              class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-zinc-200 transition cursor-pointer">
-              <svg
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          <div
-            class="p-3 md:p-4 overflow-y-auto flex-1 bg-gray-50/50 dark:bg-zinc-950">
-            <div x-ref="calendarContainer" class="min-h-[400px] text-xs"></div>
-          </div>
-        </div>
-      </div>
-    </template>
   </div>
 {{ end }}
 
@@ -234,7 +130,7 @@
 
       <div
         id="exam-card-{{ $prefix }}-{{ $i }}"
-        @click="openCalendarModal('{{ $prefix }}-{{ $i }}')"
+        @click="showExamInCalendar('{{ $prefix }}-{{ $i }}')"
         :class="selectedExamId === '{{ $prefix }}-{{ $i }}'
           ? 'bg-primary-50/70 dark:bg-primary-700/40 border-l-2 border-l-primary-600 dark:border-l-primary-400'
           : 'bg-white dark:bg-zinc-950/70 hover:bg-gray-50/80 dark:hover:bg-zinc-900/80 border-l-2 border-l-transparent'"
