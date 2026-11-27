@@ -14,17 +14,18 @@
 {{ end }}
 
 {{ define "custom_head" }}
-  <script src="/static/js/dashboard.js?1" defer></script>
+  <script src="/static/js/dashboard.js?2" defer></script>
   <script src="/static/js/dashboard_welcome.js?3" defer></script>
   <script src="/static/js/calendar.js?3"></script>
   <script src="/static/vendor/htmx/htmx.min.js" defer></script>
+  <script src="/static/js/dashboard_tabs.js?3" defer></script>
 
-  <link rel="stylesheet" href="/static/css/dashboard.css?7" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?13" />
 {{ end }}
 
 {{ define "content" }}
   <div
-    x-data="{ sidebarOpen: false, selectedId: '{{ .SelectedID }}', activeView: 'horario', switchView(view) { this.activeView = view; const content = document.getElementById('dashboard-content'); if (content) content.scrollIntoView({ block: 'start' }); } }"
+    x-data="{ sidebarOpen: false, selectedId: '{{ .SelectedID }}' }"
     class="max-w-7xl mx-auto py-2 min-h-full flex flex-col gap-4 relative">
     <!-- Header principal elevado con paleta Zinc -->
     <div
@@ -194,8 +195,10 @@
             class="group relative flex items-center justify-between p-3.5 rounded-sm border hover:border-primary-400 dark:hover:border-zinc-700 transition-colors">
             <!-- Selección extendida -->
             <button
-              hx-get="/dashboard/?id={{ .ID }}"
+              type="button"
+              hx-get="/dashboard/{{ .ID }}?v=2"
               hx-target="#dashboard-content"
+              hx-swap="outerHTML"
               hx-indicator="#dashboard-content"
               data-title="{{ .Title }}"
               @click="selectedId = '{{ .ID }}'; document.getElementById('active-schedule-title').textContent = $el.dataset.title; sidebarOpen = false"
@@ -287,11 +290,38 @@
       </div>
     </aside>
 
+    <!-- Navegación por vistas -->
+    {{ if and .Schedules .ActiveSchedule }}
+      <nav class="dash-tabs mt-4" aria-label="Vistas del dashboard">
+        <button
+          type="button"
+          class="dash-tab dash-tab-active"
+          data-dash-view="horario"
+          aria-pressed="true">
+          Horario
+        </button>
+        <button
+          type="button"
+          class="dash-tab"
+          data-dash-view="examenes"
+          aria-pressed="false">
+          Exámenes
+        </button>
+        <button
+          type="button"
+          class="dash-tab"
+          data-dash-view="secciones"
+          aria-pressed="false">
+          Secciones
+        </button>
+      </nav>
+    {{ end }}
+
     <!-- Contenido dinámico HTMX -->
-    <div id="dashboard-content">
-      {{ if and .Schedules .ActiveSchedule }}
-        {{ template "dashboard/schedule_content" .ActiveSchedule }}
-      {{ else }}
+    {{ if and .Schedules .ActiveSchedule }}
+      {{ template "dashboard/schedule_content" .ActiveSchedule }}
+    {{ else }}
+      <div id="dashboard-content" class="mt-4">
         <div
           class="bg-white dark:bg-zinc-900 p-12 rounded-sm border border-dashed border-gray-300 dark:border-zinc-800 text-center max-w-md mx-auto my-8">
           <h3
@@ -307,8 +337,8 @@
             >Crear horario</a
           >
         </div>
-      {{ end }}
-    </div>
+      </div>
+    {{ end }}
 
     <!-- Estado de datos actualizados -->
     <footer

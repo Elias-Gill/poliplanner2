@@ -1,66 +1,117 @@
 /* Dashboard page styles */
 
-/* Mobile: views alternate through the tabs. Alpine applies the class;
-   on desktop the media query neutralizes it. */
-.dash-view-collapsed {
-    display: none;
+[hidden] {
+    display: none !important;
 }
 
-@media (min-width: 768px) {
-    .dash-view-collapsed {
-        display: block;
+/* View selector: underlined tabs, same on mobile and desktop. */
+.dash-tabs {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--app-line);
+}
+
+.dash-tab {
+    flex: 1 1 0%;
+    padding: 0.5rem 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1rem;
+    color: var(--app-text-muted);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    cursor: pointer;
+    transition:
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.dash-tab:hover {
+    color: var(--app-text-soft);
+}
+
+.dash-tab-active,
+.dash-tab-active:hover {
+    color: var(--color-primary-700);
+    border-bottom-color: var(--color-primary-600);
+}
+
+html.dark .dash-tab {
+    color: var(--app-text-muted);
+}
+
+html.dark .dash-tab:hover {
+    color: var(--app-text);
+}
+
+html.dark .dash-tab-active,
+html.dark .dash-tab-active:hover {
+    color: var(--color-primary-300);
+    border-bottom-color: var(--color-primary-400);
+}
+
+/* Clases / Laboratorios selector inside the schedule card */
+.dash-subtabs {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 0.1rem;
+    padding: 0.15rem;
+    border: 1px solid rgba(85, 127, 171, 0.45);
+    border-radius: 0.25rem;
+    background: #1f3550;
+}
+
+@media (min-width: 640px) {
+    .dash-subtabs {
+        align-self: center;
     }
 }
 
-/* View selector (mobile only): underlined tabs, no container.
-   Kept inside a media query so it does not fight Tailwind's md:hidden. */
-@media (max-width: 767px) {
-    .dash-tabs {
-        display: flex;
-        align-items: stretch;
-        border-bottom: 1px solid var(--app-line);
-    }
+.dash-subtab {
+    padding: 0.3rem 0.7rem;
+    border: 0;
+    border-radius: 0.125rem;
+    background: transparent;
+    color: #e6edf5;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
 
-    .dash-tab {
-        flex: 1 1 0%;
-        padding: 0.5rem 0.25rem;
-        font-size: 11px;
-        font-weight: 600;
-        line-height: 1rem;
-        color: var(--app-text-muted);
-        background: none;
-        border: 0;
-        border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
-        cursor: pointer;
-        transition:
-            color 0.15s ease,
-            border-color 0.15s ease;
-    }
+.dash-subtab:hover {
+    color: #ffffff;
+}
 
-    .dash-tab:hover {
-        color: var(--app-text-soft);
-    }
+.dash-subtab-active,
+.dash-subtab-active:hover {
+    background: #ffffff;
+    color: var(--color-primary-700);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
 
-    .dash-tab-active,
-    .dash-tab-active:hover {
-        color: var(--color-primary-700);
-        border-bottom-color: var(--color-primary-600);
-    }
+html.dark .dash-subtabs {
+    border-color: var(--app-line);
+    background: var(--app-surface-muted);
+}
 
-    html.dark .dash-tab {
-        color: var(--app-text-muted);
-    }
+html.dark .dash-subtab {
+    color: var(--app-text-muted);
+}
 
-    html.dark .dash-tab:hover {
-        color: var(--app-text);
-    }
+html.dark .dash-subtab:hover {
+    color: var(--app-text);
+}
 
-    html.dark .dash-tab-active,
-    html.dark .dash-tab-active:hover {
-        color: var(--color-primary-300);
-        border-bottom-color: var(--color-primary-400);
-    }
+html.dark .dash-subtab-active,
+html.dark .dash-subtab-active:hover {
+    background: var(--app-surface);
+    color: var(--app-text);
 }
 
 /* Week: horizontal scroll without bar or lateral bounce */

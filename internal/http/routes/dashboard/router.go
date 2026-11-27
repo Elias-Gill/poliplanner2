@@ -66,6 +66,7 @@ type DashboardPageData struct {
 
 // dashboard renders the main dashboard page or partials if requested via HTMX query parameter.
 func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	ctx := r.Context()
 	userID := utils.MustExtractUserID(r)
 
