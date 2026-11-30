@@ -3,7 +3,7 @@
   <title>Novedades y Actualizaciones del Sistema — PoliPlanner</title>
   <meta
     name="description"
-    content="Enterate de las últimas mejoras en PoliPlanner: horarios de laboratorios, secciones por materia, exportación a PDF, modo offline y horarios multi-carrera." />
+    content="Enterate de las últimas mejoras en PoliPlanner: agenda de eventos, calendario integrado, horarios de laboratorios, secciones por materia, exportación a PDF y modo offline." />
 
   <!-- Canonical para evitar contenido duplicado -->
   <link
@@ -16,7 +16,7 @@
     content="Novedades y Actualizaciones del Sistema — PoliPlanner" />
   <meta
     property="og:description"
-    content="Enterate de las últimas mejoras en PoliPlanner: horarios de laboratorios, secciones por materia, exportación a PDF, soporte offline y horarios multi-carrera." />
+    content="Enterate de las últimas mejoras en PoliPlanner: agenda de eventos, calendario integrado, horarios de laboratorios, secciones por materia, exportación a PDF y soporte offline." />
   <meta
     property="og:url"
     content="https://poliplanner.fly.dev/guides/actualizaciones" />
@@ -62,16 +62,17 @@
         >
         <span
           class="text-xs font-mono text-primary-700 dark:text-primary-300 font-semibold"
-          >v2.1.0</span
+          >v2.2.0</span
         >
       </div>
       <h3 class="dark:text-zinc-100">
-        Horarios de Laboratorios y Secciones por Materia
+        Agenda y mejora de interfaz
       </h3>
       <p class="dark:text-zinc-300">
-        Ahora el sistema parsea y actualiza automáticamente los Excel de
-        laboratorios publicados por la universidad, y en el dashboard podés
-        consultar las secciones disponibles según las materias de tu horario.
+        Llega la Agenda: podés crear eventos vinculados a tus horarios, marcarlos
+        como pendientes o finalizados y verlos integrados en el calendario. Esta
+        versión también incluye una estandarización visual de las páginas y
+        mejoras de usabilidad en herramientas y guías.
       </p>
     </div>
 
@@ -79,63 +80,73 @@
     <section>
       <h2>Novedades de las últimas actualizaciones</h2>
 
-      <h3>Versión 2.1.0 (Actual)</h3>
+      <h3>Versión 2.2.0 (Actual)</h3>
       <ul>
         <li>
-          <strong>Horarios de Laboratorios:</strong> El sistema ahora es capaz
-          de parsear y actualizar automáticamente los Excel de laboratorios que
-          lanza la universidad, para que puedas visualizarlos desde la
-          plataforma sin tener que descargarlos a mano.
+          <strong>Nueva herramienta de Agenda:</strong> Podés crear eventos
+          vinculados a cada horario, con título, fecha y descripción opcional.
         </li>
         <li>
-          <strong>Secciones disponibles en el Dashboard:</strong> En la sección
-          del dashboard ya podés ver las secciones disponibles según las
-          materias de tu horario.
-          <em
-            >Nota: por el momento se listan todas las secciones sin posibilidad
-            de seleccionar ni filtrar, así que puede verse un poco cargado.
-            Estamos trabajando en mejorarlo.</em
-          >
+          <strong>Eventos en el calendario:</strong> Los eventos pendientes se
+          muestran junto a los exámenes. Al marcarlos como finalizados dejan de
+          aparecer en el calendario.
+        </li>
+        <li>
+          <strong>Gestión de eventos:</strong> Los eventos se pueden editar,
+          eliminar y marcar como pendientes o finalizados desde la lista de
+          tareas.
+        </li>
+        <li>
+          <strong>Mejoras visuales y de usabilidad:</strong> Estandarización de
+          las páginas y mejoras en varias herramientas y guías.
         </li>
       </ul>
 
-      <h3>Versión 2.0.6</h3>
+      <h3>Versión 2.1.3</h3>
       <ul>
         <li>
-          <strong>Actualización de Guías Universitarias:</strong> Corrección y
-          ajuste de los contenidos del "Manual del Bicho" y guías de ayuda para
-          alinearlos al nuevo reglamento.
+          <strong>Tutoriales de inicio:</strong> Guías rápidas en el dashboard y
+          en la pantalla de creación de horarios.
         </li>
         <li>
-          <strong>Monitoreo de Horarios (Scraper):</strong> Aumento en la
-          frecuencia de revisión automática para detectar nuevas versiones de
-          planillas Excel de horarios publicadas por la facultad.
+          <strong>Correcciones:</strong> Corrección de un bug gráfico en el
+          dashboard y de errores visuales menores.
+        </li>
+        <li>
+          <strong>Mejoras visuales:</strong> Actualización de la landing page y
+          mayor énfasis en las herramientas, guías y capacidades de uso sin
+          conexión de PoliPlanner.
         </li>
       </ul>
 
-      <h3>Versión 2.0.5</h3>
+      <h3>Versión 2.1.2</h3>
       <ul>
         <li>
-          <strong>Exportación a PDF:</strong> Nueva función que te permite
-          descargar e imprimir directamente tus horarios creados en formato PDF.
+          <strong>Rediseño de acceso:</strong> Nuevas pantallas de inicio de
+          sesión, registro y recuperación de contraseña.
+        </li>
+        <li>
+          <strong>Corrección del scroll en celulares.</strong>
+        </li>
+        <li>
+          <strong>Mallas curriculares:</strong> Mejoras visuales en la
+          herramienta de mallas.
+        </li>
+        <li>
+          <strong>Corrección de errores visuales menores.</strong>
         </li>
       </ul>
 
-      <h3>Novedades Destacadas (v2.0.2)</h3>
+      <h3>Versión 2.1.1</h3>
       <ul>
         <li>
-          <strong>Soporte de Horarios Multi-Carrera:</strong> Posibilidad de
-          combinar materias de distintas carreras dentro de un mismo plan de
-          horarios.
+          <strong>Nueva herramienta de planillas:</strong> Consulta de las
+          planillas descargadas por PoliPlanner.
         </li>
         <li>
-          <strong>Soporte de Modo Offline:</strong> Acceso a guías, herramientas
-          y al último horario visualizado sin necesidad de conexión a internet
-          (siempre que los hayas visitado previamente).
-        </li>
-        <li>
-          <strong>Meora en Herramientas:</strong> Optimización en la navegación
-          de mallas interactivas y en la calculadora de notas.
+          <strong>Transparencia de datos:</strong> PoliPlanner utiliza como
+          fuente las planillas Excel oficiales publicadas por la FPUNA, y ahora
+          podés conocer y verificar su origen.
         </li>
       </ul>
 

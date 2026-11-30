@@ -1,9 +1,21 @@
 {
-    "latest": "2.1.3",
+    "latest": "2.2.0",
     "entries": [
         {
+            "version": "2.2.0",
+            "date": "2026-11-30",
+            "important": true,
+            "title": "Agenda y mejora de UI",
+            "changes": [
+                "Inclusion de una nueva herramienta de Agenda.",
+                "Con la agenda puedes marcar eventos y estos se mostraran en el calendario.",
+                "Cambios visuales y estandarizacion de las paginas.",
+                "Mejoras mayores de usabilidad en varias herramientas y guias."
+            ]
+        },
+        {
             "version": "2.1.3",
-            "date": "2026-10-29",
+            "date": "2026-11-10",
             "important": false,
             "title": "Ajustes visuales y corrección de errores",
             "changes": [
