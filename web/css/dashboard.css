@@ -503,3 +503,27 @@ html.dark .welcome-tool:hover .welcome-tool-arrow {
     border-top-left-radius: 0.25rem;
     border-top-right-radius: 0.25rem;
 }
+
+.agenda-native-date {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 2rem;
+    height: 2rem;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.agenda-menu > summary {
+    display: block;
+    list-style: none;
+}
+
+.agenda-menu > summary::marker {
+    content: "";
+}
+
+.agenda-menu > summary::-webkit-details-marker {
+    display: none;
+}

@@ -107,19 +107,49 @@
 
           <div>
             <label class="field-label" for="agenda-date">Fecha</label>
-            <input
-              id="agenda-date"
-              type="text"
-              x-ref="agendaDate"
-              x-model="form.date"
-              required
-              maxlength="10"
-              autocomplete="off"
-              pattern="\d{2}/\d{2}/\d{4}"
-              title="Usá el formato dd/mm/yyyy"
-              placeholder="dd/mm/yyyy"
-              class="field-input"
-              @input="$el.setCustomValidity(formDateISO ? '' : 'Fecha inválida. Usá dd/mm/yyyy.')" />
+            <div class="relative">
+              <input
+                id="agenda-date"
+                type="text"
+                x-ref="agendaDate"
+                :value="form.date"
+                required
+                maxlength="10"
+                inputmode="numeric"
+                autocomplete="off"
+                pattern="\d{2}/\d{2}/\d{4}"
+                title="Usá el formato dd/mm/yyyy"
+                placeholder="dd/mm/yyyy"
+                class="field-input pr-8"
+                @input="onDateInput($event)" />
+
+              <input
+                type="date"
+                x-ref="agendaDatePicker"
+                :value="formDateISO"
+                @change="onDatePickerChange($event)"
+                tabindex="-1"
+                aria-hidden="true"
+                class="agenda-native-date" />
+
+              <button
+                type="button"
+                @click="openDatePicker()"
+                aria-label="Abrir calendario"
+                class="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded-xs text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors">
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
             <input type="hidden" name="event_date" :value="formDateISO" />
             <p class="text-[10px] text-gray-400 dark:text-zinc-500 mt-1">
               Formato dd/mm/yyyy
@@ -197,12 +227,10 @@
               {{ .DateDisplay }}
             </span>
 
-            <div class="relative" @click.away="openMenuId = 0">
-              <button
-                type="button"
-                @click="openMenuId = openMenuId === {{ .ID }} ? 0 : {{ .ID }}"
-                aria-label="Acciones del evento"
-                class="p-1 rounded-xs text-gray-400 hover:text-gray-600 dark:hover:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors">
+            <details class="agenda-menu relative" @click.away="$el.removeAttribute('open')">
+              <summary
+                class="p-1 rounded-xs text-gray-400 hover:text-gray-600 dark:hover:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors"
+                aria-label="Acciones del evento">
                 <svg
                   class="w-3.5 h-3.5"
                   fill="none"
@@ -214,16 +242,13 @@
                     stroke-width="2"
                     d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
                 </svg>
-              </button>
+              </summary>
 
-              <div
-                x-show="openMenuId === {{ .ID }}"
-                x-cloak
-                class="card absolute right-0 mt-1 w-40 shadow-xl py-1 z-50">
+              <div class="card absolute right-0 mt-1 w-40 shadow-xl py-1 z-50">
                 <button
                   type="button"
                   data-event-id="{{ .ID }}"
-                  @click="showInCalendar($el)"
+                  @click="showInCalendar($el); $el.closest('details').open = false"
                   class="w-full text-left flex items-center gap-2 px-3 py-1.5 text-xs text-gray-700 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer">
                   Ver en calendario
                 </button>
@@ -234,7 +259,7 @@
                   data-event-title="{{ .Title }}"
                   data-event-description="{{ .Description }}"
                   data-event-date="{{ .DateISO }}"
-                  @click="openEdit($el)"
+                  @click="openEdit($el); $el.closest('details').open = false"
                   class="w-full text-left flex items-center gap-2 px-3 py-1.5 text-xs text-gray-700 dark:text-zinc-200 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer">
                   Editar
                 </button>
@@ -251,7 +276,7 @@
                   </button>
                 </form>
               </div>
-            </div>
+            </details>
           </div>
         </li>
       {{ end }}

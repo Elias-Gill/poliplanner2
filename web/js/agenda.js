@@ -11,7 +11,8 @@ document.addEventListener("alpine:init", () => {
     },
 
     get formDateISO() {
-      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(this.form.date.trim());
+      const raw = (this.form && this.form.date) || "";
+      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw.trim());
       if (!match) return "";
 
       const day = Number(match[1]);
@@ -28,6 +29,48 @@ document.addEventListener("alpine:init", () => {
       }
 
       return `${match[3]}-${match[2]}-${match[1]}`;
+    },
+
+    onDateInput(event) {
+      const digits = event.target.value.replace(/\D/g, "").slice(0, 8);
+      let value = digits;
+
+      if (digits.length > 4) {
+        value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+      } else if (digits.length > 2) {
+        value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+      }
+
+      this.form.date = value;
+      event.target.value = value;
+      event.target.setCustomValidity(
+        this.formDateISO ? "" : "Fecha inválida. Usá dd/mm/yyyy.",
+      );
+    },
+
+    onDatePickerChange(event) {
+      this.form.date = this.isoToDisplay(event.target.value || "");
+      const dateInput = this.$refs.agendaDate;
+      if (dateInput) dateInput.setCustomValidity("");
+    },
+
+    openDatePicker() {
+      const picker = this.$refs.agendaDatePicker;
+      if (!picker) return;
+
+      picker.value = this.formDateISO || "";
+
+      if (typeof picker.showPicker === "function") {
+        try {
+          picker.showPicker();
+          return;
+        } catch (error) {
+          // Fall through to focus/click for browsers without showPicker.
+        }
+      }
+
+      picker.focus();
+      picker.click();
     },
 
     openCreate() {
@@ -94,8 +137,10 @@ document.addEventListener("alpine:init", () => {
 
     focusTitle() {
       this.$nextTick(() => {
-        this.$refs.agendaDate?.setCustomValidity("");
-        this.$refs.agendaTitle?.focus();
+        const dateInput = this.$refs.agendaDate;
+        if (dateInput) dateInput.setCustomValidity("");
+        const titleInput = this.$refs.agendaTitle;
+        if (titleInput) titleInput.focus();
       });
     },
   }));
