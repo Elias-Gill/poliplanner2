@@ -6,6 +6,7 @@ import (
 	// Repositories
 	"github.com/elias-gill/poliplanner2/internal/repository"
 	"github.com/elias-gill/poliplanner2/internal/repository/academic"
+	agendaRepo "github.com/elias-gill/poliplanner2/internal/repository/agenda"
 	auth "github.com/elias-gill/poliplanner2/internal/repository/auth"
 	"github.com/elias-gill/poliplanner2/internal/repository/excel"
 	"github.com/elias-gill/poliplanner2/internal/repository/schedule"
@@ -13,6 +14,7 @@ import (
 
 	// Sqlite implementations
 	academicImpl "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/academic"
+	agendaImpl "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/agenda"
 	authImpl "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/auth"
 	excelImpl "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/excel"
 	scheduleImpl "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/schedule"
@@ -37,6 +39,7 @@ type SQLiteStorage struct {
 	LaboratoryRepo academic.LaboratoryRepository
 
 	ScheduleRepo schedule.ScheduleRepository
+	AgendaRepo   agendaRepo.AgendaRepository
 
 	// Auth and authentication
 	UserRepo user.UserRepository
@@ -63,6 +66,7 @@ func NewSQLiteStorage(conn *sql.DB) *SQLiteStorage {
 		LaboratoryRepo: academicImpl.NewLaboratoryRepository(conn),
 
 		ScheduleRepo: scheduleImpl.NewScheduleRepository(conn),
+		AgendaRepo:   agendaImpl.NewAgendaRepository(conn),
 
 		// Auth and authorization
 		UserRepo: userImpl.NewUserRepository(conn),

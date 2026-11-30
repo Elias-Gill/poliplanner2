@@ -3,12 +3,14 @@ package service
 import (
 	"github.com/elias-gill/poliplanner2/internal/repository"
 	"github.com/elias-gill/poliplanner2/internal/repository/academic"
+	agendaRepository "github.com/elias-gill/poliplanner2/internal/repository/agenda"
 	"github.com/elias-gill/poliplanner2/internal/repository/auth"
 	"github.com/elias-gill/poliplanner2/internal/repository/excel"
 	"github.com/elias-gill/poliplanner2/internal/repository/schedule"
 	"github.com/elias-gill/poliplanner2/internal/repository/user"
 
 	academicSrv "github.com/elias-gill/poliplanner2/internal/service/academic"
+	agendaSrv "github.com/elias-gill/poliplanner2/internal/service/agenda"
 	authSrv "github.com/elias-gill/poliplanner2/internal/service/auth"
 	"github.com/elias-gill/poliplanner2/internal/service/email"
 	excelSrv "github.com/elias-gill/poliplanner2/internal/service/excel"
@@ -32,6 +34,7 @@ type AppServices struct {
 	SessionService  *authSrv.SessionService
 	EmailService    *email.EmailSender
 	ScheduleService *scheduleSrv.ScheduleService
+	AgendaService   *agendaSrv.AgendaService
 }
 
 // RepositoriesInput groups the required interfaces to build the services.
@@ -51,6 +54,7 @@ type RepositoriesInput struct {
 
 	// Schedules
 	ScheduleRepo schedule.ScheduleRepository
+	AgendaRepo   agendaRepository.AgendaRepository
 
 	// Authorization and authentication
 	AuthRepo auth.AuthRepository
@@ -115,6 +119,8 @@ func NewAppServices(repos RepositoriesInput, cfg AppConfig) *AppServices {
 
 	scheduleService := scheduleSrv.New(repos.ScheduleRepo, courseService, repos.TxManager)
 
+	agendaService := agendaSrv.New(repos.AgendaRepo, repos.ScheduleRepo)
+
 	return &AppServices{
 		// Academic
 		PeriodService:     periodService,
@@ -132,6 +138,7 @@ func NewAppServices(repos RepositoriesInput, cfg AppConfig) *AppServices {
 		SessionService:  authService,
 		UserService:     userService,
 		ScheduleService: scheduleService,
+		AgendaService:   agendaService,
 
 		// Misc
 		EmailService: emailService,
