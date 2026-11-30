@@ -1,12 +1,6 @@
-/* ===== FULL-BLEED: anula el padding del main en esta página ===== */
-main:has(#graph-wrapper) {
-  padding: 0 !important;
-  overflow: hidden !important;
-}
-
 #graph-wrapper {
   height: 100%;
-  min-height: 100dvh;
+  min-height: 0;
 }
 
 /* Colors come from the global semantic tokens (styles.css) */
@@ -23,9 +17,9 @@ main:has(#graph-wrapper) {
 #header-text { min-width: 0; }
 
 #career-name {
-  font-size: 17px;
+  font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--app-text);
   white-space: nowrap;
   overflow: hidden;
@@ -33,145 +27,12 @@ main:has(#graph-wrapper) {
   line-height: 1.2;
 }
 
-#career-stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.stat-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 8px;
-  border: 1px solid var(--app-line);
-  border-radius: var(--radius-sm);
-  background: var(--app-surface-muted);
-  color: var(--app-text-muted);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.stat-pill:empty { display: none; }
-
-/* ===== SELECTOR DE CARRERA ===== */
-#selector-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-#selector-label {
-  color: var(--app-text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
 #career-selector { display: none; }
-
-#custom-select {
-  position: relative;
-}
-
-#custom-select-btn {
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--app-text-soft);
-  background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  border-radius: var(--radius-sm);
-  padding: 6px 30px 6px 10px;
-  cursor: pointer;
-  outline: none;
-  -webkit-appearance: none;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 10px center;
-  transition: border-color 0.15s, box-shadow 0.15s;
-  max-width: 270px;
-  width: 100%;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-#custom-select-btn:hover { border-color: var(--color-primary-500); }
-#custom-select-btn:focus-visible {
-  border-color: var(--color-primary-600);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary-500) 25%, transparent);
-}
-
-#custom-select-list {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  z-index: 9999;
-  min-width: 220px;
-  max-height: 300px;
-  overflow-y: auto;
-  background: var(--app-surface);
-  border: 1px solid var(--app-line);
-  border-radius: var(--radius-sm);
-  padding: 4px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-  margin-top: 4px;
-  list-style: none;
-}
-
-#custom-select-list li {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--app-text-soft);
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: background 0.1s;
-}
-
-#custom-select-list li:hover { background: var(--app-surface-muted); }
-#custom-select-list li.selected {
-  background: var(--color-primary-100);
-  color: var(--color-primary-800);
-  font-weight: 600;
-}
 
 /* ===== RESPONSIVE MÓVIL ===== */
 @media (max-width: 767px) {
-  #header-left {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
   #career-name {
-    font-size: 14px;
-  }
-
-  #career-stats {
-    font-size: 11px;
-    flex-wrap: wrap;
-  }
-
-  #selector-wrapper {
-    width: 100%;
-    flex-shrink: 1;
-  }
-
-  #selector-label {
-    display: none;
-  }
-
-  #custom-select-btn {
-    max-width: none;
+    font-size: 1.125rem;
   }
 }
 
@@ -282,7 +143,6 @@ main:has(#graph-wrapper) {
   font-weight: 700;
   padding: 2px 7px;
   border-radius: var(--radius-sm);
-  letter-spacing: 0.06em;
 }
 
 .badge-OBL { background: var(--color-primary-100); color: var(--color-primary-700); }
@@ -308,10 +168,8 @@ main:has(#graph-wrapper) {
 }
 
 #legend-title {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.10em;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--app-text-muted);
   margin-bottom: 6px;
 }
@@ -319,10 +177,8 @@ main:has(#graph-wrapper) {
 .legend-section { margin-bottom: 0; }
 
 .legend-section-title {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--color-primary-600);
   margin-bottom: 5px;
 }
@@ -389,13 +245,13 @@ main:has(#graph-wrapper) {
 }
 
 .modal-header {
-  background: #2f4c6d;
+  background: var(--color-primary-700);
   padding: 22px 24px 20px;
   position: relative;
 }
 
 .dark .modal-header {
-  background: #27272a;
+  background: var(--app-surface);
 }
 
 .modal-badge-row {
@@ -412,7 +268,6 @@ main:has(#graph-wrapper) {
   font-weight: 700;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
-  letter-spacing: 0.06em;
   background: rgba(255,255,255,0.22);
   color: white;
   border: 1px solid rgba(255,255,255,0.3);
@@ -490,18 +345,14 @@ main:has(#graph-wrapper) {
 }
 
 .modal-stat-label {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--app-text-muted);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 600;
 }
 
 .modal-section-title {
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  font-weight: 700;
   color: var(--app-text-muted);
   margin-bottom: 6px;
 }
@@ -709,7 +560,6 @@ main:has(#graph-wrapper) {
   font-weight: 700;
   padding: 2px 7px;
   border-radius: var(--radius-sm);
-  letter-spacing: 0.06em;
   flex-shrink: 0;
   margin-top: 1px;
 }
@@ -778,11 +628,6 @@ main:has(#graph-wrapper) {
 /* ================= DARK MODE =================
    Surfaces, borders and text come from the global tokens (styles.css).
    Only accents that need a lighter tone in dark are overridden here. */
-
-.dark #custom-select-list li.selected {
-  background: color-mix(in oklab, var(--color-primary-900) 70%, transparent);
-  color: var(--color-primary-200);
-}
 
 .dark .modal-stat-value {
   color: var(--color-primary-300);

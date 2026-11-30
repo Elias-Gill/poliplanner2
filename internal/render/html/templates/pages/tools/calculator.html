@@ -17,21 +17,17 @@
 {{ end }}
 
 {{ define "custom_head" }}
-  <link rel="stylesheet" href="/static/css/calculator.css?7" />
-  <script src="/static/js/calculator.js?17" defer></script>
+  <link rel="stylesheet" href="/static/css/calculator.css?10" />
+  <script src="/static/js/calculator.js?20" defer></script>
 {{ end }}
 
 {{ define "content" }}
   <div class="calc-page">
     <header class="calc-header">
-      <span class="eyebrow">Herramientas</span>
       <h1 class="calc-title">Calculadora de notas</h1>
       <p class="calc-lede">
-        Calculá tu promedio de proceso, verificá si podés rendir el examen final
-        o el recuperatorio y proyectá tu nota final. El cálculo sigue el
-        reglamento académico de la FP-UNA. Podés consultar la
-        <a href="/guides/calculo_notas">guía de cálculo de notas</a> para ver
-        el detalle de cada regla.
+        Podés consultar la <a href="/guides/calculo_notas">guía de cálculo de notas</a> para ver
+        el detalle como se realiza el calculo de notas y habilitacion de examenes.
       </p>
     </header>
 
@@ -69,9 +65,6 @@
               <h2 id="calc-partials-title" class="calc-card-title">
                 Exámenes parciales
               </h2>
-              <p class="calc-card-sub">
-                Los dos parciales forman el 50% del promedio de proceso.
-              </p>
             </div>
           </div>
 
@@ -114,14 +107,14 @@
             <span class="calc-step" aria-hidden="true">1</span>
             <div>
               <h2 id="calc-direct-title" class="calc-card-title">
-                Promedio de proceso
+                Promedio de proceso (PEP)
               </h2>
             </div>
           </div>
 
           <div class="calc-field">
             <label class="calc-label" for="calcPPDirect">
-              Promedio de proceso (parciales + tareas)
+              Promedio de proceso
             </label>
             <input
               type="number"
@@ -146,10 +139,6 @@
               <h2 id="calc-tasks-title" class="calc-card-title">
                 Tareas y laboratorios
               </h2>
-              <p class="calc-card-sub">
-                Este conjunto forma el otro 50% del promedio de proceso. Los
-                pesos se reparten dentro de ese 50%.
-              </p>
             </div>
           </div>
 
@@ -227,9 +216,6 @@
               <h2 id="calc-attendance-title" class="calc-card-title">
                 Asistencia
               </h2>
-              <p class="calc-card-sub">
-                Define cuántos exámenes finales podés rendir.
-              </p>
             </div>
           </div>
 
@@ -254,16 +240,12 @@
       <!-- RESULTADOS -->
       <aside class="calc-side" aria-label="Resultados">
         <section class="calc-card calc-result">
-          <span class="calc-pp-label">Promedio de proceso</span>
+          <span class="calc-pp-label">Promedio de proceso (PEP)</span>
           <span id="calcPP" class="calc-pp" aria-live="polite">--<small>%</small></span>
 
           <div id="calcMeter" class="calc-meter" aria-hidden="true">
             <div id="calcMeterFill" class="calc-meter-fill"></div>
             <span class="calc-meter-mark" title="Mínimo 60%"></span>
-          </div>
-
-          <div id="calcBadge" class="calc-badge" data-tone="neutral">
-            Faltan datos
           </div>
 
           <div class="calc-breakdown">
@@ -319,8 +301,7 @@
               <thead>
                 <tr>
                   <th>Nota</th>
-                  <th>PF mínima</th>
-                  <th>EF requerido</th>
+                  <th>Puntaje requerido</th>
                 </tr>
               </thead>
               <tbody id="calcFinalTable"></tbody>
@@ -328,18 +309,16 @@
           </div>
 
           <p class="calc-help" style="margin-top: 0.6rem">
-            El examen final exige un mínimo de 50%. Por debajo de eso, la nota
-            final es 1 sin importar el promedio de proceso.
+            El examen final exige un puntaje mínimo del 50% para aprobar la materia.
           </p>
         </section>
 
         <section class="calc-card calc-rules">
-          <strong>Reglas aplicadas</strong><br />
-          Parciales y tareas pesan 50% cada uno dentro del proceso. El proceso
-          representa el 60% de la nota final; el examen final, el 40%. Para
-          rendir el final necesitás al menos 60% de proceso y 60% en tareas.
-          El recuperatorio reemplaza el peor parcial y requiere al menos 50% de
-          asistencia.
+          <strong>Observación:</strong><br />
+            El PEP representa el 60% de la nota final. Para habilitar el examen final se
+            requiere un PEP de al menos 60% y alcanzar el 60% del puntaje de las tareas.
+            Para rendir el examen recuperatorio se requiere un mínimo de 50% de asistencia
+            y alcanzar el 60% del puntaje de las tareas.
         </section>
       </aside>
     </div>

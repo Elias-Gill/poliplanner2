@@ -16,8 +16,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    padding: 0.5rem 0.5rem;
-    font-size: 11px;
+    padding: 0.5rem 0.6rem;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1rem;
     color: var(--app-text-muted);
@@ -55,13 +55,6 @@ html.dark .dash-tab-active:hover {
     border-bottom-color: var(--color-primary-400);
 }
 
-/* Four tabs have to fit next to the schedule selector on small screens. */
-@media (max-width: 639px) {
-    .dash-tab {
-        padding: 0.5rem 0.25rem;
-        font-size: 10.5px;
-    }
-}
 
 /* Clases / Laboratorios selector inside the schedule card */
 .dash-subtabs {
@@ -123,17 +116,6 @@ html.dark .dash-subtab-active,
 html.dark .dash-subtab-active:hover {
     background: var(--app-surface);
     color: var(--app-text);
-}
-
-/* Week: horizontal scroll without bar or lateral bounce */
-.dash-week-scroll {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    overscroll-behavior-x: contain;
-}
-
-.dash-week-scroll::-webkit-scrollbar {
-    display: none;
 }
 
 /* Schedule button: on mobile it caps its width so the tabs keep their space */

@@ -55,7 +55,7 @@ function getColors() {
 
 const FONTS = {
   NODE_SIZE: 13,
-  NODE_FACE: "Inter, Arial, sans-serif",
+  NODE_FACE: "inherit",
 };
 
 // ================= VARIABLES GLOBALES =================
@@ -659,7 +659,6 @@ function _openModal(id) {
 
   const modal = document.createElement("div");
   modal.className = "modal-content";
-  modal.style.fontFamily = "Inter, Arial, sans-serif";
   modal.addEventListener("click", (e) => e.stopPropagation());
 
   const header = document.createElement("div");
@@ -731,8 +730,6 @@ function _openModal(id) {
       fontSize: "11px",
       color: "var(--color-text-muted, #557fab)",
       fontWeight: "600",
-      textTransform: "uppercase",
-      letterSpacing: "0.05em",
     });
     col.appendChild(icon);
     col.appendChild(v);

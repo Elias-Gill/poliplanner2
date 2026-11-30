@@ -26,7 +26,6 @@
     pp: document.getElementById("calcPP"),
     meter: document.getElementById("calcMeter"),
     meterFill: document.getElementById("calcMeterFill"),
-    badge: document.getElementById("calcBadge"),
     partialLabel: document.getElementById("calcPartialLabel"),
     partialValue: document.getElementById("calcPartialValue"),
     taskBreakdown: document.getElementById("calcTaskBreakdown"),
@@ -83,6 +82,14 @@
     input.value = String(value);
   }
 
+  function enforcePercentRange(input) {
+    if (!input || input.value.trim() === "") return;
+    var value = Number(input.value.trim().replace(",", "."));
+    if (!isFinite(value)) return;
+    if (value > 100) input.value = "100";
+    else if (value < 0) input.value = "0";
+  }
+
   function formatNumber(value, decimals) {
     var places = typeof decimals === "number" ? decimals : 1;
     var formatted = value.toFixed(places);
@@ -135,7 +142,10 @@
     gradeInput.placeholder = "%";
     gradeInput.setAttribute("aria-label", "Nota de la actividad");
     gradeInput.value = task.grade || "";
-    gradeInput.addEventListener("input", calculate);
+    gradeInput.addEventListener("input", function () {
+      enforcePercentRange(gradeInput);
+      calculate();
+    });
     gradeInput.addEventListener("blur", function () {
       normalizeInput(gradeInput);
       calculate();
@@ -151,7 +161,10 @@
     weightInput.placeholder = "Auto";
     weightInput.setAttribute("aria-label", "Peso de la actividad");
     weightInput.value = task.weight || "";
-    weightInput.addEventListener("input", calculate);
+    weightInput.addEventListener("input", function () {
+      enforcePercentRange(weightInput);
+      calculate();
+    });
     weightInput.addEventListener("blur", function () {
       normalizeInput(weightInput);
       calculate();
@@ -241,7 +254,18 @@
           "Los pesos asignados suman " +
           formatPct(specified) +
           ". No pueden superar el 100%.",
-        detail: null
+        detail: { specified: specified, blankCount: blankCount }
+      };
+    }
+
+    if (blankCount === 0 && Math.abs(specified - 100) > 0.01) {
+      return {
+        value: null,
+        error:
+          "Los pesos deben sumar 100%. Actualmente suman " +
+          formatPct(specified) +
+          ".",
+        detail: { specified: specified, blankCount: blankCount }
       };
     }
 
@@ -290,9 +314,22 @@
       return;
     }
 
-    els.weightSummary.hidden = true;
+    if (!result.detail || result.detail.empty) {
+      els.weightSummary.hidden = true;
+      els.weightSummary.classList.remove("calc-summary--error");
+      els.weightSummary.textContent = "";
+      return;
+    }
+
+    els.weightSummary.hidden = false;
     els.weightSummary.classList.remove("calc-summary--error");
-    els.weightSummary.textContent = "";
+    els.weightSummary.textContent =
+      "Los pesos suman 100%." +
+      (result.detail.blankCount > 0
+        ? " " +
+          formatPct(result.detail.autoWeight) +
+          " se reparte automáticamente."
+        : "");
   }
 
   /* ---------------------------------------------------------------------
@@ -406,8 +443,6 @@
 
   function setStatus(tone, badgeText, title, text, recHtml) {
     els.meter.dataset.tone = tone;
-    els.badge.dataset.tone = tone;
-    els.badge.textContent = badgeText;
     els.status.dataset.tone = tone;
     els.statusTitle.textContent = title;
     els.statusText.textContent = text;
@@ -558,9 +593,7 @@
           item.note +
           "</strong> · " +
           item.label +
-          '</td><td class="calc-note-cell">' +
-          item.min +
-          '%</td><td class="calc-unreachable">No alcanza</td></tr>';
+          '</td><td class="calc-unreachable">No alcanza</td></tr>';
       } else {
         html +=
           "<tr" +
@@ -569,9 +602,7 @@
           item.note +
           "</strong> · " +
           item.label +
-          '</td><td class="calc-note-cell">' +
-          item.min +
-          '%</td><td class="calc-ef">' +
+          '</td><td class="calc-ef">' +
           required +
           "%</td></tr>";
       }
@@ -611,7 +642,10 @@
 
   [els.p1, els.p2, els.ppDirect, els.taskAverage, els.attendance].forEach(
     function (input) {
-      input.addEventListener("input", calculate);
+      input.addEventListener("input", function () {
+        enforcePercentRange(input);
+        calculate();
+      });
       input.addEventListener("blur", function () {
         normalizeInput(input);
         calculate();

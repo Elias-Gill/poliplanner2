@@ -38,6 +38,19 @@
                 stroke-width="2"
                 d="M9 3h6m-6 0a2 2 0 00-2 2v14a2 2 0 002 2h6a2 2 0 002-2V5a2 2 0 00-2-2m-6 0h6M9 12h6M9 16h6" />
             </svg>
+            <svg
+              data-dash-subonly="tareas"
+              hidden
+              class="w-4 h-4 text-white dark:text-primary-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
           </div>
 
           <div class="min-w-0">
@@ -64,6 +77,18 @@
               Consulte en medios oficiales el periodo de inscripciones y la
               disponibilidad de secciones.
             </p>
+            <h2
+              data-dash-subonly="tareas"
+              hidden
+              class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
+              Tareas
+            </h2>
+            <p
+              data-dash-subonly="tareas"
+              hidden
+              class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
+              Entregas pendientes del semestre
+            </p>
           </div>
         </div>
 
@@ -74,6 +99,13 @@
             data-dash-subview="clases"
             aria-pressed="true">
             Clases
+          </button>
+          <button
+            type="button"
+            class="dash-subtab"
+            data-dash-subview="tareas"
+            aria-pressed="false">
+            Tareas
           </button>
           <button
             type="button"
@@ -93,6 +125,11 @@
       <!-- Cuerpo: laboratorios -->
       <div data-dash-subpanel="labs" id="vista_labs" hidden>
         {{ template "dashboard/schedule_labs" . }}
+      </div>
+
+      <!-- Cuerpo: tareas -->
+      <div data-dash-subpanel="tareas" id="vista_tareas" hidden>
+        {{ template "dashboard/schedule_tasks" . }}
       </div>
     </div>
 

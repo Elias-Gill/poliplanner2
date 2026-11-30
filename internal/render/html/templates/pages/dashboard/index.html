@@ -20,15 +20,16 @@
   <script src="/static/vendor/htmx/htmx.min.js" defer></script>
   <script src="/static/js/dashboard_tabs.js?4" defer></script>
 
-  <link rel="stylesheet" href="/static/css/dashboard.css?15" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?18" />
 {{ end }}
 
 {{ define "content" }}
   <div
     x-data="{ sidebarOpen: false, selectedId: '{{ .SelectedID }}' }"
-    class="max-w-7xl mx-auto py-2 min-h-full flex flex-col gap-4 relative">
+    class="max-w-7xl mx-auto min-h-full flex flex-col gap-4 relative">
     <!-- Encabezado -->
-    <h1 class="text-xl font-bold text-gray-900 dark:text-zinc-100">
+    <h1
+      class="text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
       Dashboard
     </h1>
 
@@ -107,7 +108,7 @@
               hx-swap="outerHTML"
               hx-indicator="#dashboard-content"
               data-title="{{ .Title }}"
-              @click="selectedId = '{{ .ID }}'; document.getElementById('active-schedule-title').textContent = $el.dataset.title; sidebarOpen = false"
+              @click="selectedId = '{{ .ID }}'; sidebarOpen = false"
               class="absolute inset-0 w-full h-full text-left cursor-pointer focus:outline-none z-0"
               aria-label="Seleccionar {{ .Title }}"></button>
 
@@ -196,6 +197,25 @@
       </div>
     </aside>
 
+    <!-- Handle móvil que abre el drawer de horarios -->
+    <button
+      @click="sidebarOpen = true"
+      type="button"
+      aria-label="Abrir horarios"
+      class="md:hidden fixed right-0 top-1/4 -translate-y-1/2 z-30 inline-flex items-center justify-center w-7 h-14 rounded-l-md bg-white dark:bg-zinc-800 border border-r-0 border-primary-300 dark:border-primary-700 text-primary-600 dark:text-primary-400 shadow-md hover:bg-primary-50 dark:hover:bg-zinc-700 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
+      <svg
+        class="w-4 h-4"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
     <!-- Barra: vistas + selector de horario -->
     <div
       class="flex items-end justify-between gap-2 border-b border-gray-200 dark:border-zinc-800">
@@ -206,7 +226,7 @@
             class="dash-tab dash-tab-active"
             data-dash-view="horario"
             aria-pressed="true">
-            Semana
+            Diario
           </button>
           <button
             type="button"
@@ -238,9 +258,9 @@
       <button
         @click="sidebarOpen = true"
         type="button"
-        class="dash-header-btn shrink-0 mb-1 inline-flex items-center gap-1.5 text-gray-600 dark:text-zinc-400 hover:text-primary-600 dark:hover:text-zinc-100 px-1.5 py-1 rounded-xs text-[11px] font-medium cursor-pointer transition-colors">
+        class="dash-header-btn shrink-0 mb-1 hidden md:inline-flex items-center gap-1.5 bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 hover:border-primary-300 dark:hover:border-zinc-600 text-gray-700 dark:text-zinc-200 hover:text-primary-600 dark:hover:text-zinc-100 px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shadow-2xs">
         <svg
-          class="w-3.5 h-3.5 shrink-0"
+          class="w-3.5 h-3.5 shrink-0 text-gray-500 dark:text-zinc-400"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24">
@@ -250,17 +270,7 @@
             stroke-width="2"
             d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
-        <span
-          id="active-schedule-title"
-          class="hidden sm:inline truncate min-w-0"
-          >{{ if .ActiveSchedule }}
-            {{ range .Schedules }}
-              {{ if eq .ID $.SelectedID }}{{ .Title }}{{ end }}
-            {{ end }}
-          {{ else }}
-            Mis horarios
-          {{ end }}</span
-        >
+        <span>Mis horarios</span>
         <svg
           class="w-3 h-3 shrink-0 opacity-70"
           fill="none"

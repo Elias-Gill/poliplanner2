@@ -4,41 +4,22 @@
     class="p-4 md:p-6 bg-white dark:bg-zinc-900"
     x-data="{
       activeDay: new Date().getDay() === 0 ? 0 : new Date().getDay() - 1,
-      goToDay(i) {
-        this.activeDay = i;
-        const container = this.$refs.weekScroll;
-        const day = container && container.children[i];
-        if (!day) return;
-        container.scrollTo({
-          left: Math.max(0, day.offsetLeft - (container.clientWidth - day.offsetWidth) / 2),
-          behavior: 'smooth'
-        });
+      touchStartX: 0,
+      touchStartY: 0,
+      startSwipe(event) {
+        const touch = event.changedTouches[0];
+        this.touchStartX = touch.clientX;
+        this.touchStartY = touch.clientY;
       },
-      syncDay(event) {
-        const container = event.target;
-        const center = container.scrollLeft + container.clientWidth / 2;
-        let closest = 0;
-        let minDistance = Infinity;
-        Array.from(container.children).forEach((day, i) => {
-          const distance = Math.abs(day.offsetLeft + day.offsetWidth / 2 - center);
-          if (distance < minDistance) {
-            minDistance = distance;
-            closest = i;
-          }
-        });
-        this.activeDay = closest;
-      },
-      initWeek() {
-        const container = this.$refs.weekScroll;
-        if (!container || container.scrollWidth <= container.clientWidth) return;
-        const day = container.children[this.activeDay];
-        if (!day) return;
-        container.scrollTo({
-          left: Math.max(0, day.offsetLeft - (container.clientWidth - day.offsetWidth) / 2)
-        });
+      endSwipe(event) {
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - this.touchStartX;
+        const dy = touch.clientY - this.touchStartY;
+        if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy)) return;
+        if (dx < 0 && this.activeDay < 5) this.activeDay++;
+        else if (dx > 0 && this.activeDay > 0) this.activeDay--;
       }
-    }"
-    x-init="$nextTick(() => initWeek())">
+    }">
     <!-- Selector de día (solo móvil) -->
     <div
       class="md:hidden flex items-center gap-1 mb-3"
@@ -48,7 +29,7 @@
         :key="i">
         <button
           type="button"
-          @click="goToDay(i)"
+          @click="activeDay = i"
           :aria-pressed="activeDay === i"
           :class="activeDay === i
               ? 'bg-primary-700 border-primary-700 text-white dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100'
@@ -59,16 +40,17 @@
     </div>
 
     <div
-      x-ref="weekScroll"
-      @scroll.debounce.100ms="syncDay($event)"
-      class="dash-week-scroll flex md:grid md:grid-cols-6 gap-4 overflow-x-auto snap-x snap-mandatory pb-2 md:pb-0">
+      @touchstart="startSwipe($event)"
+      @touchend="endSwipe($event)"
+      class="grid grid-cols-1 gap-4 md:grid-cols-6">
       <!-- Lunes -->
       <div
-        class="snap-center shrink-0 w-[85vw] sm:w-[300px] md:w-auto space-y-2">
+        class="space-y-2"
+        :class="activeDay !== 0 ? 'hidden md:block' : ''">
         <div
           class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
             >Lunes</span
           >
         </div>
@@ -86,11 +68,12 @@
 
       <!-- Martes -->
       <div
-        class="snap-center shrink-0 w-[85vw] sm:w-[300px] md:w-auto space-y-2">
+        class="space-y-2"
+        :class="activeDay !== 1 ? 'hidden md:block' : ''">
         <div
           class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
             >Martes</span
           >
         </div>
@@ -108,11 +91,12 @@
 
       <!-- Miércoles -->
       <div
-        class="snap-center shrink-0 w-[85vw] sm:w-[300px] md:w-auto space-y-2">
+        class="space-y-2"
+        :class="activeDay !== 2 ? 'hidden md:block' : ''">
         <div
           class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
             >Miércoles</span
           >
         </div>
@@ -130,11 +114,12 @@
 
       <!-- Jueves -->
       <div
-        class="snap-center shrink-0 w-[85vw] sm:w-[300px] md:w-auto space-y-2">
+        class="space-y-2"
+        :class="activeDay !== 3 ? 'hidden md:block' : ''">
         <div
           class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
             >Jueves</span
           >
         </div>
@@ -152,11 +137,12 @@
 
       <!-- Viernes -->
       <div
-        class="snap-center shrink-0 w-[85vw] sm:w-[300px] md:w-auto space-y-2">
+        class="space-y-2"
+        :class="activeDay !== 4 ? 'hidden md:block' : ''">
         <div
           class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
             >Viernes</span
           >
         </div>
@@ -174,11 +160,12 @@
 
       <!-- Sábado -->
       <div
-        class="snap-center shrink-0 w-[85vw] sm:w-[300px] md:w-auto space-y-2">
+        class="space-y-2"
+        :class="activeDay !== 5 ? 'hidden md:block' : ''">
         <div
           class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 uppercase tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
             >Sábado</span
           >
         </div>
