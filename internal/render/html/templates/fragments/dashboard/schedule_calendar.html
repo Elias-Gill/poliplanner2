@@ -1,71 +1,38 @@
 {{ define "dashboard/schedule_calendar" }}
-  <link rel="stylesheet" href="/static/css/calendar.css?2" />
+  <link rel="stylesheet" href="/static/css/calendar.css?9" />
 
-  <div class="card shadow-2xs overflow-hidden transition-colors">
+  <div class="transition-colors">
     <!-- JSON Data for FullCalendar -->
     <script type="application/json" x-ref="eventsData">
     [
       {{ $comma := false }}
       {{ range $i, $e := .Exams.Partial1 }}
         {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "p1-{{ $i }}", "title": "{{ $e.CourseName | js }} (1° Parcial)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#2563eb" }
+          {{ if $comma }},{{ end }}{ "id": "p1-{{ $i }}", "title": "{{ $e.CourseName | js }} (1° Parcial)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#557fab" }
           {{ $comma = true }}
         {{ end }}
       {{ end }}
       {{ range $i, $e := .Exams.Partial2 }}
         {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "p2-{{ $i }}", "title": "{{ $e.CourseName | js }} (2° Parcial)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#4f46e5" }
+          {{ if $comma }},{{ end }}{ "id": "p2-{{ $i }}", "title": "{{ $e.CourseName | js }} (2° Parcial)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#2f4c6d" }
           {{ $comma = true }}
         {{ end }}
       {{ end }}
       {{ range $i, $e := .Exams.Final1 }}
         {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "f1-{{ $i }}", "title": "{{ $e.CourseName | js }} (1° Final)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#d97706" }
+          {{ if $comma }},{{ end }}{ "id": "f1-{{ $i }}", "title": "{{ $e.CourseName | js }} (1° Final)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#b45309" }
           {{ $comma = true }}
         {{ end }}
       {{ end }}
       {{ range $i, $e := .Exams.Final2 }}
         {{ if $e.ISODate }}
-          {{ if $comma }},{{ end }}{ "id": "f2-{{ $i }}", "title": "{{ $e.CourseName | js }} (2° Final)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#dc2626" }
+          {{ if $comma }},{{ end }}{ "id": "f2-{{ $i }}", "title": "{{ $e.CourseName | js }} (2° Final)", "start": "{{ $e.ISODate }}", "allDay": true, "color": "#b91c1c" }
           {{ $comma = true }}
         {{ end }}
       {{ end }}
     ]
     </script>
 
-    <!-- Header -->
-    <div
-      class="p-4 bg-primary-700 dark:bg-zinc-900 border-b border-primary-800 dark:border-zinc-800 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div
-          class="w-7 h-7 rounded-xs bg-primary-600 dark:bg-primary-950/60 border border-primary-500/50 dark:border-primary-800/50 flex items-center justify-center shrink-0">
-          <svg
-            class="w-4 h-4 text-white dark:text-primary-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 012-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
-
-        <div class="min-w-0">
-          <h2
-            class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
-            Calendario
-          </h2>
-          <p class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
-            Exámenes y eventos de tu agenda
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="p-3 md:p-5 bg-white dark:bg-zinc-900">
-      <div x-ref="calendarContainer" class="min-h-[400px] text-xs"></div>
-    </div>
+    <div x-ref="calendarContainer" class="min-h-[400px] text-xs"></div>
   </div>
 {{ end }}

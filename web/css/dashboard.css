@@ -56,16 +56,16 @@ html.dark .dash-tab-active:hover {
 }
 
 
-/* Clases / Laboratorios selector inside the schedule card */
+/* Clases / Agenda / Laboratorios selector */
 .dash-subtabs {
     display: inline-flex;
     align-self: flex-start;
     align-items: center;
     gap: 0.1rem;
     padding: 0.15rem;
-    border: 1px solid rgba(85, 127, 171, 0.45);
+    border: 1px solid var(--app-line);
     border-radius: 0.25rem;
-    background: #1f3550;
+    background: var(--app-surface-muted);
 }
 
 @media (min-width: 640px) {
@@ -79,7 +79,7 @@ html.dark .dash-tab-active:hover {
     border: 0;
     border-radius: 0.125rem;
     background: transparent;
-    color: #e6edf5;
+    color: var(--app-text-muted);
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
@@ -89,14 +89,14 @@ html.dark .dash-tab-active:hover {
 }
 
 .dash-subtab:hover {
-    color: #ffffff;
+    color: var(--app-text);
 }
 
 .dash-subtab-active,
 .dash-subtab-active:hover {
-    background: #ffffff;
+    background: var(--app-surface);
     color: var(--color-primary-700);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
 html.dark .dash-subtabs {
@@ -115,7 +115,8 @@ html.dark .dash-subtab:hover {
 html.dark .dash-subtab-active,
 html.dark .dash-subtab-active:hover {
     background: var(--app-surface);
-    color: var(--app-text);
+    color: var(--color-primary-300);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 /* Schedule button: on mobile it caps its width so the tabs keep their space */
@@ -557,4 +558,145 @@ html.dark .welcome-tool:hover .welcome-tool-arrow {
         width: 20rem;
         margin-top: 0.25rem;
     }
+}
+
+.notify-count {
+    position: absolute;
+    top: -0.3rem;
+    right: -0.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1rem;
+    height: 1rem;
+    padding: 0 0.25rem;
+    border: 1px solid #fca5a5;
+    border-radius: 999px;
+    background: #fecaca;
+    color: #991b1b;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+html.dark .notify-count {
+    border-color: #991b1b;
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+.notify-panel {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: 8rem;
+}
+
+@media (min-width: 768px) {
+    .notify-panel {
+        position: absolute;
+        left: auto;
+        right: 0;
+        top: auto;
+        width: 20rem;
+        margin-top: 0.25rem;
+    }
+}
+
+/* Course color identity across dashboard blocks */
+.course-accent {
+    border-left: 3px solid var(--course-border, transparent);
+    padding-left: 0.5rem;
+}
+
+.section-course,
+.course-card {
+    border-top: 3px solid var(--course-border, var(--app-line));
+}
+
+.section-course-title,
+.course-card-title {
+    color: var(--course-text, var(--app-text));
+}
+
+/* Notification list in the header panel */
+.notify-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 0.35rem 0.15rem 0.35rem 0.55rem;
+    border: 1px solid var(--app-line);
+    border-radius: 0.25rem;
+    background: var(--app-surface-muted);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.notify-row-type {
+    flex-shrink: 0;
+    width: 3.6rem;
+    color: var(--app-text-muted);
+    font-size: 10px;
+    text-align: left;
+}
+
+.notify-row-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 400;
+    color: var(--app-text);
+}
+
+.notify-row-meta {
+    display: inline-flex;
+    align-items: baseline;
+    flex-shrink: 0;
+    gap: 0.3rem;
+}
+
+.notify-row-date {
+    flex-shrink: 0;
+    color: var(--app-text-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.notify-row--exam {
+    border-color: #fcd34d;
+    background: #fef3c7;
+}
+
+html.dark .notify-row--exam {
+    border-color: #92400e;
+    background: #451a03;
+}
+
+.notify-row--overdue {
+    border-color: var(--app-line);
+    background: var(--app-surface-muted);
+    opacity: 0.6;
+}
+
+.notify-row--overdue .notify-row-name,
+.notify-row--overdue .notify-row-date {
+    color: var(--app-text-muted);
+}
+
+/* Current day in the weekly view */
+.week-day-today > .week-day-label {
+    border-color: var(--color-primary-300);
+    background: var(--color-primary-100);
+    color: var(--color-primary-800);
+}
+
+html.dark .week-day-today > .week-day-label {
+    border-color: var(--color-primary-600);
+    background: var(--color-primary-800);
+    color: var(--color-primary-100);
 }

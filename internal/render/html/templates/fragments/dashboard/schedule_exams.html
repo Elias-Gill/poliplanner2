@@ -1,46 +1,13 @@
 {{ define "dashboard/schedule_exams" }}
-  <div class="card shadow-2xs overflow-hidden transition-colors">
-    <!-- Header Principal -->
-    <div
-      class="p-4 bg-primary-700 dark:bg-zinc-900 border-b border-primary-800 dark:border-zinc-800 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div
-          class="w-7 h-7 rounded-xs bg-primary-600 dark:bg-primary-950/60 border border-primary-500/50 dark:border-primary-800/50 flex items-center justify-center shrink-0">
-          <svg
-            class="w-4 h-4 text-white dark:text-primary-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 012-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
-
-        <div class="min-w-0">
-          <h2
-            class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
-            Cronograma de Exámenes
-          </h2>
-          <p class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
-            Fechas de evaluaciones parciales y finales
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Contenido general: sin scroll propio, usa el de la página -->
-    <div
-      class="mt-2 p-4 md:p-5 space-y-10 bg-white dark:bg-zinc-900">
+  <div class="transition-colors">
+    <div class="space-y-8">
       {{ if or .Exams.Partial1 .Exams.Partial2 .Exams.Final1 .Exams.Final2 }}
         <!-- 1. Parciales 1° -->
         {{ if .Exams.Partial1 }}
           <div>
             <div class="flex items-center gap-2 mb-2.5">
               <h3
-                class="text-[11px] font-bold tracking-wider text-gray-500 dark:text-zinc-400">
+                class="text-xs font-semibold text-gray-500 dark:text-zinc-400">
                 Primer Parcial
               </h3>
             </div>
@@ -58,7 +25,7 @@
           <div>
             <div class="flex items-center gap-2 mb-2.5">
               <h3
-                class="text-[11px] font-bold tracking-wider text-gray-500 dark:text-zinc-400">
+                class="text-xs font-semibold text-gray-500 dark:text-zinc-400">
                 Segundo Parcial
               </h3>
             </div>
@@ -76,7 +43,7 @@
           <div>
             <div class="flex items-center gap-2 mb-2.5">
               <h3
-                class="text-[11px] font-bold tracking-wider text-gray-500 dark:text-zinc-400">
+                class="text-xs font-semibold text-gray-500 dark:text-zinc-400">
                 Primer Final
               </h3>
             </div>
@@ -94,7 +61,7 @@
           <div>
             <div class="flex items-center gap-2 mb-2.5">
               <h3
-                class="text-[11px] font-bold tracking-wider text-gray-500 dark:text-zinc-400">
+                class="text-xs font-semibold text-gray-500 dark:text-zinc-400">
                 Segunda Final
               </h3>
             </div>
@@ -130,6 +97,9 @@
 
       <div
         id="exam-card-{{ $prefix }}-{{ $i }}"
+        data-exam-iso="{{ $e.ISODate }}"
+        data-exam-date="{{ $e.Date }}"
+        data-exam-course="{{ $e.CourseName }}"
         @click="showExamInCalendar('{{ $prefix }}-{{ $i }}')"
         :class="selectedExamId === '{{ $prefix }}-{{ $i }}'
           ? 'bg-primary-50/70 dark:bg-primary-700/40 border-l-2 border-l-primary-600 dark:border-l-primary-400'
@@ -164,15 +134,15 @@
                     {{ end }}</span
                 >
             </div>
-          </div>
 
-          {{ if $e.Revision }}
-            <div
-              class="text-[10px] text-zinc-400 dark:text-zinc-400 truncate pt-0.5">
-              Revisión:
-              {{ $e.Revision }}
-            </div>
-          {{ end }}
+            {{ if $e.Revision }}
+              <div
+                class="text-[10px] text-zinc-400 dark:text-zinc-400 truncate">
+                Revisión:
+                {{ $e.Revision }}
+              </div>
+            {{ end }}
+          </div>
         </div>
 
         <div
@@ -180,22 +150,22 @@
           <div>
             {{ if eq $type "partial1" }}
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold tracking-wide bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900/60">
+                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-900/60">
                 1° Parcial
               </span>
             {{ else if eq $type "partial2" }}
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold tracking-wide bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-900/60">
+                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-900/60">
                 2° Parcial
               </span>
             {{ else if eq $type "final1" }}
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold tracking-wide bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/60">
+                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/60">
                 1° Final
               </span>
             {{ else }}
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold tracking-wide bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200/70 dark:border-red-900/60">
+                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[9px] font-bold bg-red-50 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-200/70 dark:border-red-900/60">
                 2° Final
               </span>
             {{ end }}

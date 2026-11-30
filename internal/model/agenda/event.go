@@ -34,6 +34,7 @@ type EventView struct {
 	DateDisplay string
 	Completed   bool
 	Overdue     bool
+	Urgency     string
 }
 
 type CalendarEvent struct {

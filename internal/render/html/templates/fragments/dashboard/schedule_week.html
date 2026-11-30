@@ -1,9 +1,9 @@
 {{ define "dashboard/schedule_week" }}
   <!-- Vista Única: Flex/Scroll en Móvil -> Grid 6 Cols en Desktop -->
   <div
-    class="p-4 md:p-6 bg-white dark:bg-zinc-900"
     x-data="{
       activeDay: new Date().getDay() === 0 ? 0 : new Date().getDay() - 1,
+      todayIndex: (new Date().getDay() + 6) % 7,
       touchStartX: 0,
       touchStartY: 0,
       startSwipe(event) {
@@ -31,9 +31,10 @@
           type="button"
           @click="activeDay = i"
           :aria-pressed="activeDay === i"
-          :class="activeDay === i
+          :class="(activeDay === i
               ? 'bg-primary-700 border-primary-700 text-white dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-100'
-              : 'bg-white dark:bg-zinc-950 border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-zinc-400'"
+              : 'bg-white dark:bg-zinc-950 border-gray-200 dark:border-zinc-800 text-gray-600 dark:text-zinc-400')
+              + (i === todayIndex ? ' ring-1 ring-primary-400 dark:ring-primary-500' : '')"
           class="flex-1 px-1 py-1.5 rounded-xs border text-[11px] font-semibold cursor-pointer transition-colors"
           x-text="day"></button>
       </template>
@@ -45,12 +46,13 @@
       class="grid grid-cols-1 gap-4 md:grid-cols-6">
       <!-- Lunes -->
       <div
-        class="col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        class="week-day col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        data-week-day="0"
         :class="activeDay !== 0 ? 'invisible md:visible' : ''">
         <div
-          class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
+          class="week-day-label bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300"
             >Lunes</span
           >
         </div>
@@ -68,12 +70,13 @@
 
       <!-- Martes -->
       <div
-        class="col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        class="week-day col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        data-week-day="1"
         :class="activeDay !== 1 ? 'invisible md:visible' : ''">
         <div
-          class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
+          class="week-day-label bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300"
             >Martes</span
           >
         </div>
@@ -91,12 +94,13 @@
 
       <!-- Miércoles -->
       <div
-        class="col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        class="week-day col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        data-week-day="2"
         :class="activeDay !== 2 ? 'invisible md:visible' : ''">
         <div
-          class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
+          class="week-day-label bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300"
             >Miércoles</span
           >
         </div>
@@ -114,12 +118,13 @@
 
       <!-- Jueves -->
       <div
-        class="col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        class="week-day col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        data-week-day="3"
         :class="activeDay !== 3 ? 'invisible md:visible' : ''">
         <div
-          class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
+          class="week-day-label bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300"
             >Jueves</span
           >
         </div>
@@ -137,12 +142,13 @@
 
       <!-- Viernes -->
       <div
-        class="col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        class="week-day col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        data-week-day="4"
         :class="activeDay !== 4 ? 'invisible md:visible' : ''">
         <div
-          class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
+          class="week-day-label bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300"
             >Viernes</span
           >
         </div>
@@ -160,12 +166,13 @@
 
       <!-- Sábado -->
       <div
-        class="col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        class="week-day col-start-1 row-start-1 space-y-2 md:col-auto md:row-auto"
+        data-week-day="5"
         :class="activeDay !== 5 ? 'invisible md:visible' : ''">
         <div
-          class="bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
+          class="week-day-label bg-gray-100 dark:bg-zinc-950 p-2 text-center border border-gray-200 dark:border-zinc-800 rounded-xs">
           <span
-            class="text-xs font-bold text-gray-700 dark:text-zinc-300 tracking-wider"
+            class="text-xs font-bold text-gray-700 dark:text-zinc-300"
             >Sábado</span
           >
         </div>

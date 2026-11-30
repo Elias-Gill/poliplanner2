@@ -1,21 +1,24 @@
 {{ define "dashboard/schedule_labs" }}
-  <div class="p-4 md:p-5 bg-white dark:bg-zinc-900">
+  <div>
     {{ $hasLabs := false }}
-    <div class="space-y-6">
+    <div class="space-y-4 md:space-y-6">
       {{ range .Info }}
         {{ if .Labs }}
           {{ $hasLabs = true }}
-          <div class="space-y-2.5" x-data="{ open: false }">
-            <!-- Materia -->
+          <div
+            class="course-card card p-4 shadow-2xs flex flex-col gap-3"
+            data-course="{{ .Name }}"
+            x-data="{ open: false }">
+            <!-- Encabezado de la Materia -->
             <button
               type="button"
               @click="open = !open"
               :aria-expanded="open"
               class="flex w-full items-start justify-between gap-2 text-left cursor-pointer group">
-              <span
-                class="min-w-0 text-xs font-bold text-gray-900 dark:text-zinc-100 leading-tight group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+              <h3
+                class="course-card-title text-xs font-bold leading-tight">
                 {{ .Name }}
-              </span>
+              </h3>
               <span class="flex items-center gap-2 shrink-0">
                 <span
                   class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[10px] font-semibold bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200/80 dark:border-zinc-700">
@@ -37,6 +40,7 @@
               </span>
             </button>
 
+            <!-- Laboratorios de la materia -->
             <div x-show="open" x-collapse x-cloak class="space-y-2">
               {{ range .Labs }}
                 <div

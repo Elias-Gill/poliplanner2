@@ -120,9 +120,9 @@ document.addEventListener('alpine:init', () => {
                 eventDisplay: 'block',
                 displayEventTime: false,
                 headerToolbar: {
-                    left: 'prev,next',
+                    left: 'prev,next today',
                     center: 'title',
-                    right: 'today'
+                    right: ''
                 },
                 height: 'auto',
                 events: events,

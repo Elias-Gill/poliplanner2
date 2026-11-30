@@ -3,8 +3,7 @@
     id="agenda-panel"
     x-data="agendaPanel()"
     @agenda-changed.window="onChanged()"
-    @agenda-focus.window="focusEvent($event.detail)"
-    class="p-4 md:p-5 bg-white dark:bg-zinc-900">
+    @agenda-focus.window="focusEvent($event.detail)">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
       <div
         class="inline-flex items-center gap-0.5 p-0.5 bg-gray-100 dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800 rounded-xs">
@@ -195,6 +194,9 @@
       {{ range .Pending }}
         <li
           id="agenda-event-{{ .ID }}"
+          data-iso="{{ .DateISO }}"
+          data-date-display="{{ .DateDisplay }}"
+          data-title="{{ .Title }}"
           class="agenda-event flex items-start gap-2.5 p-2.5 bg-white dark:bg-zinc-950/70 border border-gray-200/80 dark:border-zinc-800 rounded-xs">
           <form
             hx-post="/dashboard/{{ $.ScheduleID }}/agenda/{{ .ID }}/toggle"
@@ -223,7 +225,7 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <span
-              class="text-[10px] font-semibold pt-0.5 font-mono {{ if .Overdue }}text-red-600 dark:text-red-400{{ else }}text-amber-600 dark:text-amber-400{{ end }}">
+              class="text-[10px] font-semibold pt-0.5 font-mono {{ if eq .Urgency "red" }}text-red-600 dark:text-red-400{{ else if eq .Urgency "amber" }}text-amber-600 dark:text-amber-400{{ else }}text-gray-400 dark:text-zinc-500{{ end }}">
               {{ .DateDisplay }}
             </span>
 

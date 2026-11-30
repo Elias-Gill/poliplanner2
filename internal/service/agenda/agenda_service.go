@@ -167,6 +167,32 @@ func buildEventView(event agendaModel.Event, today string) agendaModel.EventView
 		DateDisplay: display,
 		Completed:   event.Completed,
 		Overdue:     !event.Completed && event.Date < today,
+		Urgency:     urgencyFor(event.Date, today, event.Completed),
+	}
+}
+
+func urgencyFor(date, today string, completed bool) string {
+	if completed {
+		return "muted"
+	}
+
+	parsedDate, err := time.Parse(agendaModel.DateLayout, date)
+	if err != nil {
+		return "muted"
+	}
+	parsedToday, err := time.Parse(agendaModel.DateLayout, today)
+	if err != nil {
+		return "muted"
+	}
+
+	days := int(parsedDate.Sub(parsedToday).Hours() / 24)
+	switch {
+	case days <= 1:
+		return "red"
+	case days <= 3:
+		return "amber"
+	default:
+		return "muted"
 	}
 }
 

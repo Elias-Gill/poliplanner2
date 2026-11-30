@@ -3,94 +3,10 @@
     id="dashboard-content"
     x-data="examScheduleApp()"
     class="mt-4 space-y-4 md:space-y-6">
-    <!-- Tarjeta unificada: horario de clases / laboratorios -->
-    <div
-      data-dash-panel="horario"
-      class="card shadow-2xs overflow-hidden">
-      <!-- Cabecera -->
-      <div
-        class="p-4 bg-primary-700 dark:bg-zinc-900 border-b border-primary-800 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div
-            class="w-7 h-7 rounded-xs bg-primary-600 dark:bg-primary-950/60 border border-primary-500/50 dark:border-primary-800/50 flex items-center justify-center shrink-0">
-            <svg
-              data-dash-subonly="clases"
-              class="w-4 h-4 text-white dark:text-primary-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 012-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <svg
-              data-dash-subonly="labs"
-              hidden
-              class="w-4 h-4 text-white dark:text-primary-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 3h6m-6 0a2 2 0 00-2 2v14a2 2 0 002 2h6a2 2 0 002-2V5a2 2 0 00-2-2m-6 0h6M9 12h6M9 16h6" />
-            </svg>
-            <svg
-              data-dash-subonly="agenda"
-              hidden
-              class="w-4 h-4 text-white dark:text-primary-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-          </div>
-
-          <div class="min-w-0">
-            <h2
-              data-dash-subonly="clases"
-              class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
-              Horario de Clases
-            </h2>
-            <h2
-              data-dash-subonly="labs"
-              hidden
-              class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
-              Laboratorios
-            </h2>
-            <p
-              data-dash-subonly="clases"
-              class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
-              Distribución semanal de asignaturas
-            </p>
-            <p
-              data-dash-subonly="labs"
-              hidden
-              class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
-              Secciones habilitadas para laboratorios
-            </p>
-            <h2
-              data-dash-subonly="agenda"
-              hidden
-              class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
-              Agenda
-            </h2>
-            <p
-              data-dash-subonly="agenda"
-              hidden
-              class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
-              Mis tareas y eventos
-            </p>
-          </div>
-        </div>
-
+    <!-- Horario de clases, agenda y laboratorios -->
+    <div data-dash-panel="horario" class="transition-colors">
+      <!-- Selector de vista -->
+      <div class="mb-3 flex justify-start">
         <div class="dash-subtabs" role="group" aria-label="Vista del horario">
           <button
             type="button"
