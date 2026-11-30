@@ -21,7 +21,7 @@
   <script src="/static/vendor/htmx/htmx.min.js" defer></script>
   <script src="/static/js/dashboard_tabs.js?5" defer></script>
 
-  <link rel="stylesheet" href="/static/css/dashboard.css?22" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?25" />
 {{ end }}
 
 {{ define "content" }}
@@ -29,10 +29,83 @@
     x-data="{ sidebarOpen: false, selectedId: '{{ .SelectedID }}' }"
     class="max-w-7xl mx-auto min-h-full flex flex-col gap-4 relative">
     <!-- Encabezado -->
-    <h1
-      class="text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
-      Dashboard
-    </h1>
+    <div class="flex items-center gap-1">
+      <h1
+        class="text-3xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight">
+        Dashboard
+      </h1>
+
+      <details class="info-menu relative" @click.away="$el.removeAttribute('open')">
+        <summary
+          aria-label="Información de actualización"
+          class="inline-flex items-center justify-center w-5 h-5 -translate-y-px rounded-full text-gray-400 dark:text-zinc-500 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer transition-colors">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </summary>
+
+        <div
+          class="info-menu-panel card p-4 shadow-xl z-50 text-xs text-gray-500 dark:text-zinc-400">
+          <p class="font-bold text-gray-700 dark:text-zinc-200">
+            Última actualización
+          </p>
+
+          <div class="mt-3 space-y-3">
+            <p class="flex flex-wrap items-center gap-2">
+              <span class="font-medium text-gray-500 dark:text-zinc-400"
+                >Horarios:</span
+              >
+              {{ if .ScheduleVersion }}
+                <span class="font-mono"
+                  >{{ .ScheduleVersion.ParsedAt.Format "02/01/2006 - 15:04hs" }}</span
+                >
+                {{ if .ScheduleVersion.URL }}
+                  <a
+                    href="{{ .ScheduleVersion.URL }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-primary-600 dark:text-primary-400 hover:underline"
+                    >descargar</a
+                  >
+                {{ end }}
+              {{ else }}
+                <span class="italic">sin datos</span>
+              {{ end }}
+            </p>
+
+            <p class="flex flex-wrap items-center gap-2">
+              <span class="font-medium text-gray-500 dark:text-zinc-400"
+                >Labs:</span
+              >
+              {{ if .LabVersion }}
+                <span class="font-mono"
+                  >{{ .LabVersion.ParsedAt.Format "02/01/2006 - 15:04hs" }}</span
+                >
+                {{ if .LabVersion.URL }}
+                  <a
+                    href="{{ .LabVersion.URL }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-primary-600 dark:text-primary-400 hover:underline"
+                    >descargar</a
+                  >
+                {{ end }}
+              {{ else }}
+                <span class="italic">sin datos</span>
+              {{ end }}
+            </p>
+          </div>
+        </div>
+      </details>
+    </div>
 
     <!-- Overlay Sidebar -->
     <div
@@ -309,72 +382,6 @@
       </div>
     {{ end }}
 
-    <!-- Estado de datos actualizados -->
-    <footer
-      class="mt-auto pt-3 flex justify-start sm:justify-end border-t border-gray-100 dark:border-zinc-800">
-      <div
-        class="flex flex-col gap-1 text-left text-[11px] text-gray-400 dark:text-zinc-500">
-        <span
-          class="inline-flex items-center gap-1.5 font-semibold tracking-wider uppercase text-gray-400 dark:text-zinc-500">
-          <svg
-            class="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24">
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Última actualización
-        </span>
-
-        <span class="flex flex-wrap items-center gap-2">
-          <span class="font-medium text-gray-500 dark:text-zinc-400"
-            >Horarios:</span
-          >
-          {{ if .ScheduleVersion }}
-            <span class="font-mono"
-              >{{ .ScheduleVersion.ParsedAt.Format "02/01/2006 - 15:04hs" }}</span
-            >
-            {{ if .ScheduleVersion.URL }}
-              <a
-                href="{{ .ScheduleVersion.URL }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-primary-600 dark:text-primary-400 hover:underline"
-                >descargar</a
-              >
-            {{ end }}
-          {{ else }}
-            <span class="italic">sin datos</span>
-          {{ end }}
-        </span>
-
-        <span class="flex flex-wrap items-center gap-2">
-          <span class="font-medium text-gray-500 dark:text-zinc-400"
-            >Labs:</span
-          >
-          {{ if .LabVersion }}
-            <span class="font-mono"
-              >{{ .LabVersion.ParsedAt.Format "02/01/2006 - 15:04hs" }}</span
-            >
-            {{ if .LabVersion.URL }}
-              <a
-                href="{{ .LabVersion.URL }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-primary-600 dark:text-primary-400 hover:underline"
-                >descargar</a
-              >
-            {{ end }}
-          {{ else }}
-            <span class="italic">sin datos</span>
-          {{ end }}
-        </span>
-      </div>
-    </footer>
   </div>
 
   <!-- Guía de bienvenida (solo la primera vez) -->

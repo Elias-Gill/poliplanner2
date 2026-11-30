@@ -527,3 +527,34 @@ html.dark .welcome-tool:hover .welcome-tool-arrow {
 .agenda-menu > summary::-webkit-details-marker {
     display: none;
 }
+
+.info-menu > summary {
+    display: block;
+    list-style: none;
+}
+
+.info-menu > summary::marker {
+    content: "";
+}
+
+.info-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.info-menu-panel {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    top: 8rem;
+}
+
+@media (min-width: 768px) {
+    .info-menu-panel {
+        position: absolute;
+        left: 0;
+        right: auto;
+        top: auto;
+        width: 20rem;
+        margin-top: 0.25rem;
+    }
+}
