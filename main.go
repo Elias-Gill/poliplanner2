@@ -82,6 +82,7 @@ func main() {
 		UserRepo:       sqliteStore.UserRepo,
 		TxManager:      sqliteStore.TxManager,
 		ScheduleRepo:   sqliteStore.ScheduleRepo,
+		AgendaRepo:     sqliteStore.AgendaRepo,
 	}, services.AppConfig{
 		GoogleAPIKey: cfg.Excel.GoogleAPIKey,
 		EmailAPIKey:  cfg.Email.APIKey,
@@ -125,7 +126,7 @@ func initRouter(srvs *services.AppServices, cfg *config.Config) chi.Router {
 
 	r.Mount("/", auth.NewHandler(tmplManager, srvs.UserService, srvs.SessionService, srvs.EmailService, cfg.Security.SecureHTTP).Routes())
 
-	r.Mount("/dashboard", dashboard.NewHandler(tmplManager, srvs.ScheduleService, srvs.CourseService, srvs.ExcelService, cfg.Security.SecureHTTP).Routes())
+	r.Mount("/dashboard", dashboard.NewHandler(tmplManager, srvs.ScheduleService, srvs.AgendaService, srvs.CourseService, srvs.ExcelService, cfg.Security.SecureHTTP).Routes())
 
 	r.Mount("/schedule", schedules.NewHandler(
 		tmplManager,

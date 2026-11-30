@@ -4,7 +4,7 @@
   var currentView = "horario";
   var currentSubView = "clases";
 
-  function applyView(view, examId) {
+  function applyView(view, examId, subview) {
     currentView = view;
 
     document.querySelectorAll("[data-dash-view]").forEach(function (button) {
@@ -18,11 +18,15 @@
       panel.toggleAttribute("hidden", views.indexOf(view) === -1);
     });
 
-    applySubView(currentSubView);
+    applySubView(subview || currentSubView);
 
     window.dispatchEvent(
       new CustomEvent("dashboard:view", {
-        detail: { view: view, examId: examId || null },
+        detail: {
+          view: view,
+          examId: examId || null,
+          subview: subview || null,
+        },
       })
     );
   }
@@ -83,7 +87,7 @@
   window.addEventListener("dashboard:show-view", function (event) {
     var detail = event.detail || {};
     if (!detail.view) return;
-    applyView(detail.view, detail.examId);
+    applyView(detail.view, detail.examId, detail.subview);
   });
 
   applyView(currentView);

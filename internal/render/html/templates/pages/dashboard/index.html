@@ -16,11 +16,12 @@
 {{ define "custom_head" }}
   <script src="/static/js/dashboard.js?2" defer></script>
   <script src="/static/js/dashboard_welcome.js?3" defer></script>
-  <script src="/static/js/calendar.js?4"></script>
+  <script src="/static/js/calendar.js?6"></script>
+  <script src="/static/js/agenda.js?4"></script>
   <script src="/static/vendor/htmx/htmx.min.js" defer></script>
-  <script src="/static/js/dashboard_tabs.js?4" defer></script>
+  <script src="/static/js/dashboard_tabs.js?5" defer></script>
 
-  <link rel="stylesheet" href="/static/css/dashboard.css?18" />
+  <link rel="stylesheet" href="/static/css/dashboard.css?20" />
 {{ end }}
 
 {{ define "content" }}
@@ -219,7 +220,7 @@
     <!-- Barra: vistas + selector de horario -->
     <div
       class="flex items-end justify-between gap-2 border-b border-gray-200 dark:border-zinc-800">
-      {{ if and .Schedules .ActiveSchedule }}
+      {{ if and .Schedules .ActiveContent }}
         <nav class="dash-tabs min-w-0" aria-label="Vistas del dashboard">
           <button
             type="button"
@@ -286,8 +287,8 @@
     </div>
 
     <!-- Contenido dinámico HTMX -->
-    {{ if and .Schedules .ActiveSchedule }}
-      {{ template "dashboard/schedule_content" .ActiveSchedule }}
+    {{ if and .Schedules .ActiveContent }}
+      {{ template "dashboard/schedule_content" .ActiveContent }}
     {{ else }}
       <div id="dashboard-content" class="mt-4">
         <div

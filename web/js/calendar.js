@@ -28,6 +28,7 @@ document.addEventListener('alpine:init', () => {
         themeObserver: null,
         highlightTimer: null,
         onViewChangeListener: null,
+        onAgendaChangeListener: null,
 
         init() {
             this.onViewChangeListener = (event) => {
@@ -36,6 +37,11 @@ document.addEventListener('alpine:init', () => {
                 this.openCalendar(detail.examId || null);
             };
             window.addEventListener('dashboard:view', this.onViewChangeListener);
+
+            this.onAgendaChangeListener = () => {
+                this.refreshAgendaEvents();
+            };
+            window.addEventListener('agenda-changed', this.onAgendaChangeListener);
 
             // Covers initial loads and HTMX swaps where the calendar tab is already active.
             this.$nextTick(() => {
@@ -97,6 +103,8 @@ document.addEventListener('alpine:init', () => {
                 console.error('Error parseando JSON de exámenes:', e);
             }
 
+            events = events.concat(this.readAgendaEvents());
+
             let initialDate;
             if (events && events.length > 0) {
                 const sorted = [...events].sort(
@@ -120,17 +128,44 @@ document.addEventListener('alpine:init', () => {
                 events: events,
 
                 eventClassNames: (arg) => {
+                    if (String(arg.event.id).startsWith('agenda-')) {
+                        return ['fc-agenda-event', `fc-agenda-event-${arg.event.id}`];
+                    }
                     return [`fc-exam-event-${arg.event.id}`];
                 },
 
                 eventClick: (info) => {
-                    this.selectedExamId = info.event.id;
+                    const eventId = String(info.event.id);
+
+                    if (eventId.startsWith('agenda-')) {
+                        const agendaEventId = eventId.replace('agenda-', '');
+                        window.dispatchEvent(
+                            new CustomEvent('dashboard:show-view', {
+                                detail: {
+                                    view: 'horario',
+                                    subview: 'agenda',
+                                    agendaEventId: agendaEventId
+                                }
+                            })
+                        );
+                        window.dispatchEvent(
+                            new CustomEvent('agenda-focus', {
+                                detail: {
+                                    id: agendaEventId,
+                                    completed: Boolean(info.event.extendedProps.completed)
+                                }
+                            })
+                        );
+                        return;
+                    }
+
+                    this.selectedExamId = eventId;
                     window.dispatchEvent(
                         new CustomEvent('dashboard:show-view', {
-                            detail: { view: 'examenes', examId: info.event.id }
+                            detail: { view: 'examenes', examId: eventId }
                         })
                     );
-                    this.applyListHighlight(info.event.id);
+                    this.applyListHighlight(eventId);
                 }
             });
 
@@ -153,6 +188,32 @@ document.addEventListener('alpine:init', () => {
             });
         },
 
+        readAgendaEvents() {
+            const script = document.getElementById('agenda-events-data');
+            if (!script) return [];
+
+            try {
+                return JSON.parse(script.textContent || '[]');
+            } catch (e) {
+                console.error('Error parseando JSON de agenda:', e);
+                return [];
+            }
+        },
+
+        refreshAgendaEvents() {
+            if (!this.calendar) return;
+
+            this.calendar.getEvents().forEach((event) => {
+                if (String(event.id).startsWith('agenda-')) {
+                    event.remove();
+                }
+            });
+
+            this.readAgendaEvents().forEach((event) => {
+                this.calendar.addEvent(event);
+            });
+        },
+
         teardownCalendar() {
             if (this.themeObserver) {
                 this.themeObserver.disconnect();
@@ -170,7 +231,10 @@ document.addEventListener('alpine:init', () => {
                     el.classList.remove('fc-highlighted-event');
                 });
 
-                const eventEls = document.querySelectorAll(`.fc-exam-event-${id}`);
+                const selector = String(id).startsWith('agenda-')
+                    ? `.fc-agenda-event-${id}`
+                    : `.fc-exam-event-${id}`;
+                const eventEls = document.querySelectorAll(selector);
                 eventEls.forEach((el) => {
                     el.classList.add('fc-highlighted-event');
                 });
@@ -196,6 +260,10 @@ document.addEventListener('alpine:init', () => {
             if (this.onViewChangeListener) {
                 window.removeEventListener('dashboard:view', this.onViewChangeListener);
                 this.onViewChangeListener = null;
+            }
+            if (this.onAgendaChangeListener) {
+                window.removeEventListener('agenda-changed', this.onAgendaChangeListener);
+                this.onAgendaChangeListener = null;
             }
             this.teardownCalendar();
         }
