@@ -102,7 +102,7 @@ function renderGraph(elementId) {
   if (!element) return;
   element.innerHTML = "";
 
-  _selectedMobileNodeId = null; // Reiniciar selección
+  _selectedMobileNodeId = null;
 
   const COLORS = getColors();
   const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
@@ -261,12 +261,12 @@ function renderGraph(elementId) {
       .text((l) => l);
   });
 
-  // ── Leyenda adaptada según dispositivo ──
+  // ── Leyenda de navegación ──
   const legendDiv = document.createElement("div");
   legendDiv.id = "graph-legend";
 
   const actionLegendText = isTouch
-    ? "Toca para conexiones / Toca de nuevo para detalles"
+    ? "Toca para conexiones / x2 para detalles"
     : "Clic en materia para detalles";
 
   legendDiv.innerHTML = `
@@ -288,24 +288,22 @@ function renderGraph(elementId) {
     </div>`;
   element.appendChild(legendDiv);
 
-  // ── Ajuste inicial para que cubra todo el alto ──
+  // ── Ajuste inicial ──
   requestAnimationFrame(() => {
     fitGraph(false);
   });
 
   // ── Events ──
   if (isTouch) {
-    // LÓGICA MOBILE / TÁCTIL
+    // Primer toque: resaltar correlativas. Segundo toque sobre el mismo nodo: detalle.
     nodeGroups.on("click", (event, d) => {
       event.stopPropagation();
 
-      // Si se toca el mismo nodo que ya está enfocado -> Abrir Modal
       if (_selectedMobileNodeId === d.id) {
         _openModal(d.id);
         return;
       }
 
-      // Si se toca un nodo distinto -> Resaltar sus conexiones
       _selectedMobileNodeId = d.id;
       _highlightRelations(d.id, nodeGroups, edgePaths, COLORS);
     });
@@ -368,6 +366,12 @@ function fitGraph(fillHeight) {
 
   const t = d3.zoomIdentity.translate(tx, ty).scale(k);
   svg.call(_zoomInstance.transform, t);
+}
+
+function zoomBy(factor) {
+  const svgEl = document.querySelector("#graph-container svg");
+  if (!svgEl || !_zoomInstance) return;
+  d3.select(svgEl).transition().duration(200).call(_zoomInstance.scaleBy, factor);
 }
 
 function renderSemesterView() {

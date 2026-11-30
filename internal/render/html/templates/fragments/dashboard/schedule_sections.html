@@ -35,14 +35,12 @@
 
     <!-- Grid de Secciones -->
     <div
-      class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-3 bg-white dark:bg-zinc-900">
+      class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-8 bg-white dark:bg-zinc-900">
       {{ range .Info }}
-        <div
-          class="bg-white dark:bg-zinc-950/70 border border-gray-200/80 dark:border-zinc-800 rounded-xs shadow-2xs overflow-hidden flex flex-col justify-between">
-          <div class="p-3.5 space-y-2">
-            <!-- Encabezado de la Tarjeta de Materia -->
-            <div
-              class="flex items-start justify-between gap-2 pb-2.5">
+        <div class="flex flex-col justify-between">
+          <div class="space-y-2">
+            <!-- Encabezado de la Materia -->
+            <div class="flex items-start justify-between gap-2">
               <div class="space-y-1">
                 <h3
                   class="text-xs font-bold text-gray-900 dark:text-zinc-100 leading-tight">
@@ -81,7 +79,7 @@
                 <ul class="space-y-1">
                   {{ range .Teachers }}
                     <li
-                      class="text-[11px] flex items-center justify-between gap-2 p-1.5">
+                      class="text-[11px] flex items-center justify-between gap-2 py-0.5">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span
                           class="font-medium text-gray-800 dark:text-zinc-200 truncate"
@@ -146,9 +144,8 @@
             {{ end }}
           </div>
 
-          <!-- Comité Evaluador (Pie de tarjeta) -->
-          <div
-            class="px-3 pb-3">
+          <!-- Comité Evaluador -->
+          <div class="pt-4">
             <p
               class="text-[10px] font-semibold text-gray-400 dark:text-zinc-500 tracking-wider mb-1.5 flex items-center gap-1">
               Comité Evaluador
@@ -156,8 +153,7 @@
             {{ if or .CommitteePresident .CommitteeMember1 .CommitteeMember2 }}
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px]">
                 {{ if .CommitteePresident }}
-                  <div
-                    class="p-1.5 rounded-xs bg-white dark:bg-zinc-950 border border-gray-200/60 dark:border-zinc-800">
+                  <div class="min-w-0">
                     <span
                       class="block text-[9px] font-semibold text-primary-600 dark:text-primary-400 tracking-tight"
                       >Presidente</span
@@ -169,8 +165,7 @@
                   </div>
                 {{ end }}
                 {{ if .CommitteeMember1 }}
-                  <div
-                    class="p-1.5 rounded-xs bg-white dark:bg-zinc-950 border border-gray-200/60 dark:border-zinc-800">
+                  <div class="min-w-0">
                     <span
                       class="block text-[9px] font-semibold text-gray-400 dark:text-zinc-500 tracking-tight"
                       >Vocal 1</span
@@ -182,8 +177,7 @@
                   </div>
                 {{ end }}
                 {{ if .CommitteeMember2 }}
-                  <div
-                    class="p-1.5 rounded-xs bg-white dark:bg-zinc-950 border border-gray-200/60 dark:border-zinc-800">
+                  <div class="min-w-0">
                     <span
                       class="block text-[9px] font-semibold text-gray-400 dark:text-zinc-500 tracking-tight"
                       >Vocal 2</span

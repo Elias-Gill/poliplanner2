@@ -39,7 +39,7 @@
                 d="M9 3h6m-6 0a2 2 0 00-2 2v14a2 2 0 002 2h6a2 2 0 002-2V5a2 2 0 00-2-2m-6 0h6M9 12h6M9 16h6" />
             </svg>
             <svg
-              data-dash-subonly="tareas"
+              data-dash-subonly="agenda"
               hidden
               class="w-4 h-4 text-white dark:text-primary-400"
               fill="none"
@@ -63,7 +63,7 @@
               data-dash-subonly="labs"
               hidden
               class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
-              Secciones de Laboratorio
+              Laboratorios
             </h2>
             <p
               data-dash-subonly="clases"
@@ -74,20 +74,19 @@
               data-dash-subonly="labs"
               hidden
               class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
-              Consulte en medios oficiales el periodo de inscripciones y la
-              disponibilidad de secciones.
+              Secciones habilitadas para laboratorios
             </p>
             <h2
-              data-dash-subonly="tareas"
+              data-dash-subonly="agenda"
               hidden
               class="text-sm font-bold text-white dark:text-zinc-100 leading-tight">
-              Tareas
+              Agenda
             </h2>
             <p
-              data-dash-subonly="tareas"
+              data-dash-subonly="agenda"
               hidden
               class="text-[11px] text-primary-200 dark:text-zinc-400 mt-0.5">
-              Entregas pendientes del semestre
+              Mis tareas y eventos
             </p>
           </div>
         </div>
@@ -103,9 +102,9 @@
           <button
             type="button"
             class="dash-subtab"
-            data-dash-subview="tareas"
+            data-dash-subview="agenda"
             aria-pressed="false">
-            Tareas
+            Agenda
           </button>
           <button
             type="button"
@@ -127,8 +126,8 @@
         {{ template "dashboard/schedule_labs" . }}
       </div>
 
-      <!-- Cuerpo: tareas -->
-      <div data-dash-subpanel="tareas" id="vista_tareas" hidden>
+      <!-- Cuerpo: agenda -->
+      <div data-dash-subpanel="agenda" id="vista_agenda" hidden>
         {{ template "dashboard/schedule_tasks" . }}
       </div>
     </div>

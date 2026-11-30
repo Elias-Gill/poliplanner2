@@ -1,34 +1,43 @@
 {{ define "dashboard/schedule_labs" }}
   <div class="p-4 md:p-5 bg-white dark:bg-zinc-900">
     {{ $hasLabs := false }}
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="space-y-6">
       {{ range .Info }}
         {{ if .Labs }}
           {{ $hasLabs = true }}
-          <div
-            class="bg-white dark:bg-zinc-950/70 border border-gray-200/80 dark:border-zinc-800 rounded-xs shadow-2xs overflow-hidden">
+          <div class="space-y-2.5" x-data="{ open: false }">
             <!-- Materia -->
-            <div
-              class="p-3.5 border-b border-gray-100 dark:border-zinc-800/80 flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h3
-                  class="text-xs font-bold text-gray-900 dark:text-zinc-100 leading-tight">
-                  {{ .Name }}
-                </h3>
-              </div>
+            <button
+              type="button"
+              @click="open = !open"
+              :aria-expanded="open"
+              class="flex w-full items-start justify-between gap-2 text-left cursor-pointer group">
               <span
-                class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[10px] font-semibold bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200/80 dark:border-zinc-700 shrink-0">
-                Curso
-                {{ .Section }}
+                class="min-w-0 text-xs font-bold text-gray-900 dark:text-zinc-100 leading-tight group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                {{ .Name }}
               </span>
-            </div>
+              <span class="flex items-center gap-2 shrink-0">
+                <span
+                  class="inline-flex items-center px-1.5 py-0.5 rounded-xs text-[10px] font-semibold bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300 border border-gray-200/80 dark:border-zinc-700">
+                  Curso
+                  {{ .Section }}
+                </span>
+                <svg
+                  class="w-3.5 h-3.5 text-gray-400 transition-transform"
+                  :class="open ? 'rotate-180' : ''"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
 
-            <div class="p-3.5 space-y-2">
-              <p
-                class="text-[10px] font-semibold text-gray-400 dark:text-zinc-500 tracking-wider">
-                Secciones habilitadas
-              </p>
-
+            <div x-show="open" x-collapse x-cloak class="space-y-2">
               {{ range .Labs }}
                 <div
                   class="p-2.5 rounded-xs border border-gray-200/70 dark:border-zinc-800 bg-gray-50/60 dark:bg-zinc-950">

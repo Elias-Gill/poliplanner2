@@ -17,12 +17,12 @@
         </button>
         <button
           type="button"
-          @click="tab = 'entregadas'"
-          :class="tab === 'entregadas'
+          @click="tab = 'finalizadas'"
+          :class="tab === 'finalizadas'
             ? 'bg-white dark:bg-zinc-800 text-gray-900 dark:text-zinc-100 shadow-2xs'
             : 'text-gray-500 dark:text-zinc-400 hover:text-gray-700 dark:hover:text-zinc-200'"
           class="px-2.5 py-1 rounded-xs text-[11px] font-semibold cursor-pointer transition-colors">
-          Entregadas
+          Finalizadas
         </button>
       </div>
 
@@ -40,7 +40,7 @@
             stroke-width="2"
             d="M12 4v16m8-8H4" />
         </svg>
-        Agregar tarea
+        Agregar evento
       </button>
     </div>
 
@@ -186,7 +186,7 @@
       </li>
     </ul>
 
-    <ul x-show="tab === 'entregadas'" x-cloak class="space-y-2">
+    <ul x-show="tab === 'finalizadas'" x-cloak class="space-y-2">
       <li
         class="flex items-start gap-2.5 p-2.5 bg-white dark:bg-zinc-950/70 border border-gray-200/80 dark:border-zinc-800 rounded-xs">
         <input

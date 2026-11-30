@@ -3,7 +3,7 @@
   <title>PoliPlanner — Herramientas académicas para FP-UNA</title>
   <meta
     name="description"
-    content="Calculadora de notas, malla curricular, historial de secciones y docentes, planillas oficiales y guías para estudiantes de la FP-UNA. Incluye herramientas de acceso libre y planificación personal con dashboard." />
+    content="Calculadora de notas, malla curricular, historial de secciones y docentes, planillas oficiales y guías para estudiantes de la FP-UNA. Incluye herramientas de acceso libre y planificación personal." />
 
   <!-- Canonical -->
   <link rel="canonical" href="https://poliplanner.fly.dev/" />
@@ -39,16 +39,11 @@
   </script>
 {{ end }}
 
-{{ define "custom_head" }}
-  <link rel="stylesheet" href="/static/css/landing.css?19" />
-{{ end }}
-
-
 <!-- sobreescribimos base para no contar con el resto de partes del layout como el header,
 sidebar, etc -->
 {{ define "base" }}
   <!doctype html>
-  <html lang="es" class="h-full">
+  <html lang="es" class="h-full scroll-smooth">
     <head>
       <meta charset="UTF-8" />
       <meta
@@ -60,25 +55,34 @@ sidebar, etc -->
       {{ template "custom_tags" . }}
 
       {{ template "fragments/head_scripts" . }}
-      {{ template "custom_head" . }}
     </head>
     <body
       class="min-h-full bg-white text-gray-900 dark:bg-black dark:text-zinc-100 antialiased selection:bg-primary-500 selection:text-white">
       {{ template "fragments/versions" . }}
 
 
-      <div class="lp-page">
-        <header class="lp-topbar">
-          <div class="lp-container lp-topbar-inner">
-            <a href="/" class="lp-brand">
-              <img src="/static/favicon.ico" alt="Logo PoliPlanner" />
-              <span class="lp-brand-name">PoliPlanner</span>
+      <div>
+        <header
+          class="fixed inset-x-0 top-0 z-40 bg-primary-900/70 backdrop-blur-md dark:bg-zinc-950/80">
+          <div
+            class="relative z-10 mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-5">
+            <a href="/" class="flex items-center gap-2.5 text-inherit no-underline">
+              <img
+                src="/static/favicon.ico"
+                alt="Logo PoliPlanner"
+                class="h-7 w-7 object-contain" />
+              <span class="text-base font-bold tracking-tight text-white">
+                PoliPlanner
+              </span>
             </a>
 
-            <div class="lp-topbar-actions">
+            <div class="flex items-center gap-3">
               {{ template "fragments/theme-toggle" "theme-toggle-landing" }}
-              <a href="/tools" class="lp-topbar-link">Herramientas</a>
-              <a href="/login" class="lp-btn lp-btn--light">Ingresar</a>
+              <a
+                href="/login"
+                class="inline-flex items-center justify-center rounded-sm bg-white px-3.5 py-2 text-sm font-semibold text-primary-800 transition-colors hover:bg-primary-100">
+                Ingresar
+              </a>
             </div>
           </div>
         </header>
@@ -87,10 +91,13 @@ sidebar, etc -->
           {{ template "content" . }}
         </main>
 
-        <footer class="lp-band lp-band--footer lp-footer">
-          <div class="lp-container">
-            <p class="lp-footer-brand">PoliPlanner</p>
-            <p>
+        <footer
+          class="bg-primary-900 py-12 text-primary-100/70 dark:bg-black sm:py-16">
+          <div class="mx-auto w-full max-w-5xl px-5">
+            <p class="mb-4 text-base font-bold tracking-tight text-white">
+              PoliPlanner
+            </p>
+            <p class="m-0 max-w-5xl text-xs leading-relaxed">
               PoliPlanner es un proyecto independiente, desarrollado por y para
               estudiantes. No estamos afiliados, asociados ni respaldados por la
               Universidad Nacional de Asunción, la Facultad Politécnica, centros
@@ -108,51 +115,76 @@ sidebar, etc -->
 
 {{ define "content" }}
   <!-- Hero -->
-  <section class="lp-band lp-band--hero">
-    <div class="lp-band-pad">
-      <div class="lp-container">
-        <div class="lp-hero">
-          <h1>Más que un planificador de horarios</h1>
-          <p>
-            PoliPlanner reúne herramientas para estudiantes de la FP-UNA. Las de
-            acceso libre están disponibles directamente; las de planificación
-            personal te permiten seguir tu semestre desde el dashboard.
+  <section
+    class="relative overflow-hidden bg-primary-800 text-white before:pointer-events-none before:absolute before:inset-0 before:content-[''] before:bg-[radial-gradient(rgba(255,255,255,0.16)_1px,transparent_1px)] before:[background-size:22px_22px] before:[mask-image:radial-gradient(130%_130%_at_86%_-10%,#000_18%,transparent_68%)] dark:bg-zinc-950">
+    <div class="relative z-10 pt-28 pb-16 sm:pt-36 sm:pb-24">
+      <div class="mx-auto w-full max-w-5xl px-5">
+        <div>
+          <h1
+            class="mt-4 max-w-[20ch] text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+            Más que un planificador de horarios
+          </h1>
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-primary-100/85 sm:text-lg">
+            PoliPlanner reúne herramientas para estudiantes de la FP-UNA, todas de acceso libre
+            y gratuito. Ademas, mediante una cuenta, te permite seguir y planificar tu
+            semestre de manera mas comoda.
           </p>
         </div>
 
-        <div class="lp-access-grid">
-          <div class="lp-access lp-access--open">
-            <h2 class="lp-access-title">Herramientas de acceso libre</h2>
-            <p class="lp-access-text">
+        <div
+          class="mt-9 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-5">
+          <div
+            class="flex flex-col rounded-sm border border-primary-300 border-t-[3px] border-t-primary-500 bg-white p-6 shadow-lg dark:border-zinc-600 dark:bg-zinc-800">
+            <h2
+              class="m-0 text-xl font-bold leading-tight tracking-tight text-primary-900 dark:text-zinc-100">
+              Herramientas de acceso libre
+            </h2>
+            <p class="mt-2 text-[0.95rem] leading-relaxed text-primary-800 dark:text-zinc-300">
               Calculadora de notas, malla curricular, historial de secciones y
               docentes, planillas oficiales y guías académicas.
             </p>
-            <div class="lp-access-actions">
-              <a href="#herramientas" class="lp-btn"
-                >Explorar herramientas</a
-              >
-              <a href="#guias" class="lp-btn lp-btn--ghost"
-                >Explorar guías</a
-              >
+            <div class="mt-auto flex flex-wrap gap-3 pt-5">
+              <a
+                href="#herramientas"
+                class="inline-flex items-center justify-center rounded-sm bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700 dark:hover:bg-primary-500">
+                Herramientas
+              </a>
+              <a
+                href="#guias"
+                class="inline-flex items-center justify-center rounded-sm border border-primary-300 bg-transparent px-4 py-2 text-sm font-semibold text-primary-900 transition-colors hover:bg-primary-900/10 dark:border-zinc-600 dark:text-zinc-100 dark:hover:bg-white/10">
+                Explorar guías
+              </a>
             </div>
           </div>
 
-          <div class="lp-access lp-access--account">
-            <h2 class="lp-access-title">Planificación personal</h2>
-            <p class="lp-access-text">
+          <div
+            class="flex flex-col rounded-sm border border-primary-500 bg-primary-900 p-6 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
+            <h2
+              class="m-0 text-xl font-bold leading-tight tracking-tight text-white">
+              Planificación personal
+            </h2>
+            <p class="mt-2 text-[0.95rem] leading-relaxed text-primary-100/80">
               Cargá tus materias del semestre, guardá horarios y consultá
-              exámenes, secciones y laboratorios desde el dashboard.
+              exámenes, secciones y laboratorios.
             </p>
-            <div class="lp-access-preview">
+            <div
+              class="mt-4 hidden h-24 overflow-hidden rounded-sm border border-white/15 bg-black/20 sm:block lg:h-28">
               <img
                 src="/static/images/hero_landing.png"
-                alt="Vista del dashboard de PoliPlanner" />
+                alt="Vista del dashboard de PoliPlanner"
+                class="block h-full w-full object-cover object-top" />
             </div>
-            <div class="lp-access-actions">
-              <a href="/signup" class="lp-btn">Crear cuenta</a>
-              <a href="/login" class="lp-btn lp-btn--ghost"
-                >Ingresar</a
-              >
+            <div class="mt-auto flex flex-wrap gap-3 pt-5">
+              <a
+                href="/signup"
+                class="inline-flex items-center justify-center rounded-sm bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700 dark:hover:bg-primary-500">
+                Crear cuenta
+              </a>
+              <a
+                href="/login"
+                class="inline-flex items-center justify-center rounded-sm border border-white/35 bg-transparent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                Ingresar
+              </a>
             </div>
           </div>
         </div>
@@ -161,18 +193,28 @@ sidebar, etc -->
   </section>
 
   <!-- Herramientas -->
-  <section id="herramientas" class="lp-band lp-band--tools">
-    <div class="lp-band-pad">
-      <div class="lp-container">
-        <span class="lp-eyebrow lp-eyebrow--dark">Herramientas</span>
-        <h2 class="lp-title">Herramientas de acceso libre</h2>
-        <p class="lp-sub">
-          Calculadora, malla curricular, historiales y planillas. Ninguna
-          requiere cuenta.
+  <section
+    id="herramientas"
+    class="scroll-mt-[4.5rem] border-t border-gray-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+    <div class="py-14 sm:py-20">
+      <div class="mx-auto w-full max-w-5xl px-5">
+        <span
+          class="inline-block text-xs font-bold uppercase tracking-[0.12em] text-primary-600 dark:text-primary-400">
+          Herramientas
+        </span>
+        <h2
+          class="mt-3 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-zinc-100">
+          Herramientas de acceso libre
+        </h2>
+        <p class="mt-4 max-w-3xl text-base leading-relaxed text-gray-500 dark:text-zinc-400">
+          Calculadora, malla curricular, historiales y planillas.
         </p>
-        <div class="lp-rows">
-          <a href="/tools/calculator" class="lp-row-link lp-row-link--primary">
-            <span class="lp-row-icon">
+        <div class="mt-11 border-t border-gray-200 dark:border-zinc-800">
+          <a
+            href="/tools/calculator"
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-primary-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
               <svg
                 width="22"
                 height="22"
@@ -186,17 +228,17 @@ sidebar, etc -->
                   d="M9 7h6m-6 4h.01M9 15h.01M13 11h2M13 15h2M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title">Calculadora de notas</span>
-              <span class="lp-row-desc">
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Calculadora de notas
+              </span>
+              <span class="mt-1 block max-w-4xl text-sm leading-relaxed text-gray-500 dark:text-zinc-400">
                 Simulá promedios de proceso, calculá qué puntaje necesitás para
                 habilitar exámenes finales y proyectá tus calificaciones.
               </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -210,8 +252,9 @@ sidebar, etc -->
 
           <a
             href="/tools/interactive_graph"
-            class="lp-row-link lp-row-link--emerald">
-            <span class="lp-row-icon">
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-emerald-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
               <svg
                 width="22"
                 height="22"
@@ -225,17 +268,17 @@ sidebar, etc -->
                   d="M4 6h4v4H4V6zm12 0h4v4h-4V6zM10 14h4v4h-4v-4zM8 8h8M6 10v2a2 2 0 002 2h1M18 10v2a2 2 0 01-2 2h-1" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title">Malla curricular interactiva</span>
-              <span class="lp-row-desc">
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Malla curricular interactiva
+              </span>
+              <span class="mt-1 block max-w-4xl text-sm leading-relaxed text-gray-500 dark:text-zinc-400">
                 Explorá las materias de tu carrera, sus prerrequisitos y
                 correlatividades en un gráfico navegable.
               </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -249,8 +292,9 @@ sidebar, etc -->
 
           <a
             href="/tools/course-offering-history"
-            class="lp-row-link lp-row-link--amber">
-            <span class="lp-row-icon">
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-amber-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
               <svg
                 width="22"
                 height="22"
@@ -264,17 +308,17 @@ sidebar, etc -->
                   d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title">Historial de secciones</span>
-              <span class="lp-row-desc">
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Historial de secciones
+              </span>
+              <span class="mt-1 block max-w-4xl text-sm leading-relaxed text-gray-500 dark:text-zinc-400">
                 Consultá cómo cambiaron las secciones, docentes y exámenes de
                 tus materias en los últimos periodos académicos.
               </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -286,8 +330,11 @@ sidebar, etc -->
             </svg>
           </a>
 
-          <a href="/tools/teacher-history" class="lp-row-link lp-row-link--sky">
-            <span class="lp-row-icon">
+          <a
+            href="/tools/teacher-history"
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-sky-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
               <svg
                 width="22"
                 height="22"
@@ -301,17 +348,17 @@ sidebar, etc -->
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title">Historial de docentes</span>
-              <span class="lp-row-desc">
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Historial de docentes
+              </span>
+              <span class="mt-1 block max-w-4xl text-sm leading-relaxed text-gray-500 dark:text-zinc-400">
                 Buscá un docente y revisá las materias, secciones y horarios que
                 fue impartiendo a lo largo del tiempo.
               </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -323,8 +370,11 @@ sidebar, etc -->
             </svg>
           </a>
 
-          <a href="/tools/excel-list" class="lp-row-link lp-row-link--primary">
-            <span class="lp-row-icon">
+          <a
+            href="/tools/excel-list"
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-primary-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
               <svg
                 width="22"
                 height="22"
@@ -338,20 +388,17 @@ sidebar, etc -->
                   d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title"
-                >Planillas Excel
-               </span
-              >
-              <span class="lp-row-desc">
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Planillas Excel
+              </span>
+              <span class="mt-1 block max-w-4xl text-sm leading-relaxed text-gray-500 dark:text-zinc-400">
                 Consultá las planillas oficiales de horarios y laboratorios
                 usadas como fuente de datos.
               </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -363,29 +410,39 @@ sidebar, etc -->
             </svg>
           </a>
         </div>
-        <a href="/tools" class="lp-section-link"
-          >Ver todas las herramientas</a
-        >
+        <a
+          href="/tools"
+          class="mt-5 inline-flex text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
+          Ver todas las herramientas
+        </a>
       </div>
     </div>
   </section>
 
   <!-- Guías -->
-  <section id="guias" class="lp-band lp-band--guides">
-    <div class="lp-band-pad">
-      <div class="lp-container">
-        <span class="lp-eyebrow lp-eyebrow--dark">Recursos</span>
-        <h2 class="lp-title">Guías académicas</h2>
-        <p class="lp-sub">
-          Guías de trámites, cálculo de notas y vida universitaria. Se leen sin
-          cuenta.
+  <section
+    id="guias"
+    class="scroll-mt-[4.5rem] border-t border-gray-200 bg-gray-50 dark:border-zinc-800 dark:bg-zinc-950">
+    <div class="py-14 sm:py-20">
+      <div class="mx-auto w-full max-w-5xl px-5">
+        <span
+          class="inline-block text-xs font-bold uppercase tracking-[0.12em] text-primary-600 dark:text-primary-400">
+          Recursos
+        </span>
+        <h2
+          class="mt-3 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl dark:text-zinc-100">
+          Guías académicas
+        </h2>
+        <p class="mt-4 max-w-3xl text-base leading-relaxed text-gray-500 dark:text-zinc-400">
+          Guías de trámites, cálculo de notas y vida universitaria.
         </p>
 
-        <div class="lp-rows">
+        <div class="mt-11 border-t border-gray-200 dark:border-zinc-800">
           <a
             href="/guides/manual_del_bicho"
-            class="lp-row-link lp-row-link--primary">
-            <span class="lp-row-icon">
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-primary-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
               <svg
                 width="22"
                 height="22"
@@ -399,15 +456,13 @@ sidebar, etc -->
                   d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.247m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.247" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title"
-                >Manual del Bicho: lo básico para el primer año</span
-              >
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Manual del Bicho: lo básico para el primer año
+              </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -421,8 +476,9 @@ sidebar, etc -->
 
           <a
             href="/guides/actualizaciones"
-            class="lp-row-link lp-row-link--sky">
-            <span class="lp-row-icon">
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-sky-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-300">
               <svg
                 width="22"
                 height="22"
@@ -436,15 +492,13 @@ sidebar, etc -->
                   d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title"
-                >Actualizaciones y novedades del proyecto</span
-              >
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Actualizaciones y novedades del proyecto
+              </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -456,8 +510,11 @@ sidebar, etc -->
             </svg>
           </a>
 
-          <a href="/guides/about" class="lp-row-link lp-row-link--amber">
-            <span class="lp-row-icon">
+          <a
+            href="/guides/about"
+            class="group flex items-center gap-5 border-b border-l-[3px] border-gray-200 border-l-amber-500 py-5 pl-5 pr-4 transition-colors hover:bg-gray-50 dark:border-zinc-800 dark:hover:bg-zinc-800/25">
+            <span
+              class="grid h-11 w-11 shrink-0 place-items-center rounded-sm bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
               <svg
                 width="22"
                 height="22"
@@ -471,13 +528,13 @@ sidebar, etc -->
                   d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </span>
-            <span class="lp-row-body">
-              <span class="lp-row-title">Sobre PoliPlanner</span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-base font-semibold text-gray-900 dark:text-zinc-100">
+                Sobre PoliPlanner
+              </span>
             </span>
             <svg
-              class="lp-row-arrow"
-              width="20"
-              height="20"
+              class="h-5 w-5 shrink-0 text-gray-400 transition group-hover:translate-x-[3px] group-hover:text-primary-500 dark:text-zinc-600"
               fill="none"
               stroke="currentColor"
               stroke-width="2"
@@ -489,9 +546,12 @@ sidebar, etc -->
             </svg>
           </a>
         </div>
-        <a href="/guides" class="lp-section-link">Ver todas las guías</a>
+        <a
+          href="/guides"
+          class="mt-5 inline-flex text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
+          Ver todas las guías
+        </a>
       </div>
     </div>
   </section>
-
 {{ end }}

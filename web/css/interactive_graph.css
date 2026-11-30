@@ -153,17 +153,17 @@
 .semester-title { transition: opacity 0.15s, fill 0.15s; }
 .semester-title:hover { opacity: 0.65; fill: var(--app-text-muted); cursor: default; }
 
-/* ===== LEYENDA ADAPTABLE ===== */
+/* ===== LEYENDA ===== */
 #graph-legend {
-  position: fixed;
-  bottom: 12px;
-  right: 12px;
+  position: absolute;
+  bottom: 3rem;
+  right: 0.5rem;
   background: var(--app-surface);
   border: 1px solid var(--app-line);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
   box-shadow: 0 4px 16px rgba(0,0,0,0.07);
-  z-index: 100;
+  z-index: 20;
   min-width: 140px;
 }
 
@@ -172,15 +172,6 @@
   font-weight: 600;
   color: var(--app-text-muted);
   margin-bottom: 6px;
-}
-
-.legend-section { margin-bottom: 0; }
-
-.legend-section-title {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-primary-600);
-  margin-bottom: 5px;
 }
 
 .legend-item {
@@ -193,13 +184,13 @@
 }
 .legend-item:last-child { margin-bottom: 0; }
 
-/* Visibilidad condicional según dispositivo */
-.touch-only { display: none; }
-.desktop-only { display: block; }
+/* La leyenda arranca oculta y la abre el botón de ayuda. */
+#graph-legend {
+  display: none;
+}
 
-@media (hover: none) and (pointer: coarse) {
-  .touch-only { display: block; }
-  .desktop-only { display: none; }
+#graph-legend.is-open {
+  display: block;
 }
 
 /* ===== MODAL ===== */
@@ -631,10 +622,6 @@
 
 .dark .modal-stat-value {
   color: var(--color-primary-300);
-}
-
-.dark .legend-section-title {
-  color: var(--color-primary-400);
 }
 
 .dark .prereq-chip {

@@ -26,11 +26,11 @@
 {{ end }}
 
 {{ define "custom_head" }}
-  <link rel="stylesheet" href="/static/css/interactive_graph.css?11" />
+  <link rel="stylesheet" href="/static/css/interactive_graph.css?20" />
 
   <script src="/static/vendor/d3/d3.min.js" defer></script>
   <script
-    src="/static/vendor/interactive_graph/interactive_graph.js?v=28"
+    src="/static/vendor/interactive_graph/interactive_graph.js?v=34"
     defer></script>
   <script
     src="/static/vendor/interactive_graph/interactive_graph_load.js?v=25"
@@ -42,6 +42,7 @@
   <div
     x-data="{
       careerOpen: false,
+      infoOpen: false,
       careers: [],
       selectedFile: 'IIN.json',
       init() {
@@ -62,6 +63,7 @@
         this.careerOpen = false;
       }
     }"
+    @keydown.escape.window="infoOpen = false"
     class="w-full h-full flex flex-col overflow-hidden">
     <!-- Overlay del drawer de carreras -->
     <div
@@ -69,7 +71,8 @@
       x-cloak
       x-transition.opacity.duration.200
       @click="careerOpen = false"
-      class="fixed inset-0 bg-black/60 z-[3000]"></div>
+      style="z-index: 9000"
+      class="fixed inset-0 bg-black/60"></div>
 
     <!-- Drawer de carreras -->
     <aside
@@ -81,7 +84,8 @@
       x-transition:leave="transition ease-in duration-200"
       x-transition:leave-start="translate-x-0"
       x-transition:leave-end="translate-x-full"
-      class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white dark:bg-zinc-900 border-l border-gray-200 dark:border-zinc-800 z-[3010] flex flex-col shadow-2xl">
+      style="z-index: 9010"
+      class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white dark:bg-zinc-900 border-l border-gray-200 dark:border-zinc-800 flex flex-col shadow-2xl">
       <div
         class="p-4 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between">
         <h2 class="text-base font-bold text-gray-900 dark:text-zinc-100">
@@ -135,24 +139,66 @@
       </div>
     </aside>
 
-    <!-- Handle que abre el drawer de carreras -->
-    <button
-      @click="careerOpen = true"
-      type="button"
-      aria-label="Abrir carreras"
-      class="md:hidden fixed right-0 top-1/4 -translate-y-1/2 z-30 inline-flex items-center justify-center w-7 h-14 rounded-l-md bg-white dark:bg-zinc-800 border border-r-0 border-primary-300 dark:border-primary-700 text-primary-600 dark:text-primary-400 shadow-md hover:bg-primary-50 dark:hover:bg-zinc-700 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
-      <svg
-        class="w-4 h-4"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M15 19l-7-7 7-7" />
-      </svg>
-    </button>
+    <!-- Popup de información de la carrera -->
+    <div
+      x-show="infoOpen"
+      x-cloak
+      style="z-index: 9500"
+      class="fixed inset-0 flex items-center justify-center p-4">
+      <div
+        class="absolute inset-0 bg-black/60"
+        @click="infoOpen = false"></div>
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="career-info-title"
+        class="relative w-full max-w-xs card p-4 shadow-xl">
+        <div class="mb-3 flex items-start justify-between gap-3">
+          <h2
+            id="career-info-title"
+            class="text-sm font-bold text-gray-900 dark:text-zinc-100">
+            Información de la carrera
+          </h2>
+          <button
+            type="button"
+            @click="infoOpen = false"
+            aria-label="Cerrar"
+            class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-zinc-200 cursor-pointer">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 py-1 text-xs">
+          <span class="text-gray-500 dark:text-zinc-400">Semestres</span>
+          <span
+            id="stat-semesters"
+            class="font-semibold text-gray-900 dark:text-zinc-100"></span>
+        </div>
+        <div class="flex items-center justify-between gap-3 py-1 text-xs">
+          <span class="text-gray-500 dark:text-zinc-400">Créditos</span>
+          <span
+            id="stat-credits"
+            class="font-semibold text-gray-900 dark:text-zinc-100"></span>
+        </div>
+        <div class="flex items-center justify-between gap-3 py-1 text-xs">
+          <span class="text-gray-500 dark:text-zinc-400">Materias</span>
+          <span
+            id="stat-subjects"
+            class="font-semibold text-gray-900 dark:text-zinc-100"></span>
+        </div>
+      </div>
+    </div>
 
     <!-- WRAPPER PRINCIPAL -->
     <div
@@ -162,62 +208,36 @@
       <header
         id="app-header"
         class="flex-shrink-0 mb-2 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-1 min-w-0">
           <h1
             id="career-name"
             class="min-w-0 text-lg md:text-xl font-bold text-gray-900 dark:text-zinc-100 tracking-tight truncate">
             Cargando...
           </h1>
 
-          <div class="relative group shrink-0">
-            <button
-              type="button"
-              aria-label="Información de la carrera"
-              class="inline-flex items-center justify-center w-5 h-5 translate-y-[3px] rounded-full text-gray-400 dark:text-zinc-500 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer transition-colors">
-              <svg
-                class="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </button>
-
-            <div
-              class="hidden group-hover:block group-focus-within:block absolute left-0 top-full mt-2 z-20 w-52 card p-3 shadow-lg text-xs">
-              <div
-                class="flex items-center justify-between gap-3 py-0.5">
-                <span class="text-gray-500 dark:text-zinc-400">Semestres</span>
-                <span
-                  id="stat-semesters"
-                  class="font-semibold text-gray-900 dark:text-zinc-100"></span>
-              </div>
-              <div
-                class="flex items-center justify-between gap-3 py-0.5">
-                <span class="text-gray-500 dark:text-zinc-400">Créditos</span>
-                <span
-                  id="stat-credits"
-                  class="font-semibold text-gray-900 dark:text-zinc-100"></span>
-              </div>
-              <div
-                class="flex items-center justify-between gap-3 py-0.5">
-                <span class="text-gray-500 dark:text-zinc-400">Materias</span>
-                <span
-                  id="stat-subjects"
-                  class="font-semibold text-gray-900 dark:text-zinc-100"></span>
-              </div>
-            </div>
-          </div>
+          <button
+            type="button"
+            @click="infoOpen = true"
+            aria-label="Información de la carrera"
+            class="inline-flex items-center justify-center w-5 h-5 -translate-y-px rounded-full text-gray-400 dark:text-zinc-500 hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer transition-colors">
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </button>
         </div>
 
         <button
           @click="careerOpen = true"
           type="button"
-          class="hidden md:inline-flex shrink-0 items-center gap-1.5 bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 hover:border-primary-300 dark:hover:border-zinc-600 text-gray-700 dark:text-zinc-200 hover:text-primary-600 dark:hover:text-zinc-100 px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shadow-2xs">
+          class="inline-flex shrink-0 items-center gap-1.5 bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 hover:border-primary-300 dark:hover:border-zinc-600 text-gray-700 dark:text-zinc-200 hover:text-primary-600 dark:hover:text-zinc-100 px-2.5 py-1 rounded-sm text-xs font-medium cursor-pointer transition-colors shadow-2xs">
           <svg
             class="w-3.5 h-3.5 shrink-0 text-gray-500 dark:text-zinc-400"
             fill="none"
@@ -282,6 +302,81 @@
           </div>
         </div>
       </div>
+
+      <!-- Controles de zoom -->
+      <div class="absolute left-2 bottom-2 z-20 flex flex-col gap-0.5">
+        <button
+          type="button"
+          onclick="zoomBy(1.3)"
+          aria-label="Acercar"
+          class="w-8 h-8 flex items-center justify-center rounded-xs border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 shadow-2xs cursor-pointer active:scale-95 transition">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onclick="zoomBy(0.77)"
+          aria-label="Alejar"
+          class="w-8 h-8 flex items-center justify-center rounded-xs border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 shadow-2xs cursor-pointer active:scale-95 transition">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 12h14" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          onclick="fitGraph(false)"
+          aria-label="Ver toda la malla"
+          class="w-8 h-8 flex items-center justify-center rounded-xs border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 shadow-2xs cursor-pointer active:scale-95 transition">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 9V5a1 1 0 011-1h4M15 4h4a1 1 0 011 1v4M20 15v4a1 1 0 01-1 1h-4M9 20H5a1 1 0 01-1-1v-4" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Ayuda de navegación -->
+      <button
+        type="button"
+        aria-label="Ayuda de navegación"
+        aria-controls="graph-legend"
+        onclick="document.getElementById('graph-legend')?.classList.toggle('is-open')"
+        class="absolute right-2 bottom-2 z-20 inline-flex items-center justify-center w-8 h-8 rounded-full bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 shadow-md hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer transition-colors">
+        <svg
+          class="w-4 h-4"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
 
       <!-- ===== TOOLTIP FLOTANTE ===== -->
       <div
