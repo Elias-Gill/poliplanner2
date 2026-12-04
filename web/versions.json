@@ -1,6 +1,17 @@
 {
-    "latest": "2.2.0",
+    "latest": "2.3.0",
     "entries": [
+        {
+            "version": "2.3.0",
+            "date": "2026-12-04",
+            "important": true,
+            "title": "Correccion de calculadora y nueva seccion de notificaciones",
+            "changes": [
+                "Se corrigieron cuestiones dentro de la calculadora de notas con ayuda de personasl del centro de estudiantes.",
+                "Actualización de las guías de cálculo de notas y del manual del bicho.",
+                "Se agrego una nueva seccion de notificaciones, asi como algunos ajustes visuales menores."
+            ]
+        },
         {
             "version": "2.2.0",
             "date": "2026-11-30",

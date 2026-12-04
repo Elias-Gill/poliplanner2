@@ -2,23 +2,11 @@
   "use strict";
 
   var els = {
-    p1: document.getElementById("calcP1"),
-    p2: document.getElementById("calcP2"),
     ppDirect: document.getElementById("calcPPDirect"),
     sourceGrades: document.getElementById("calcSourceGrades"),
     sourceDirect: document.getElementById("calcSourceDirect"),
-    partialCard: document.getElementById("calcPartialCard"),
+    stagesContainer: document.getElementById("calcStages"),
     directCard: document.getElementById("calcDirectCard"),
-    tasksCard: document.getElementById("calcTasksCard"),
-
-    modeAverage: document.getElementById("calcModeAverage"),
-    modeDetail: document.getElementById("calcModeDetail"),
-    averagePanel: document.getElementById("calcAveragePanel"),
-    detailPanel: document.getElementById("calcDetailPanel"),
-    taskAverage: document.getElementById("calcTaskAverage"),
-    taskRows: document.getElementById("calcTaskRows"),
-    addTask: document.getElementById("calcAddTask"),
-    weightSummary: document.getElementById("calcWeightSummary"),
 
     attendance: document.getElementById("calcAttendance"),
     attendanceStep: document.getElementById("calcAttendanceStep"),
@@ -26,10 +14,10 @@
     pp: document.getElementById("calcPP"),
     meter: document.getElementById("calcMeter"),
     meterFill: document.getElementById("calcMeterFill"),
-    partialLabel: document.getElementById("calcPartialLabel"),
-    partialValue: document.getElementById("calcPartialValue"),
-    taskBreakdown: document.getElementById("calcTaskBreakdown"),
-    taskValue: document.getElementById("calcTaskValue"),
+    stage1Label: document.getElementById("calcStage1Label"),
+    stage1Value: document.getElementById("calcStage1Value"),
+    stage2Item: document.getElementById("calcStage2Item"),
+    stage2Value: document.getElementById("calcStage2Value"),
     attendanceValue: document.getElementById("calcAttendanceValue"),
 
     status: document.getElementById("calcStatus"),
@@ -39,14 +27,16 @@
 
     finalCard: document.getElementById("calcFinalCard"),
     finalStep: document.getElementById("calcFinalStep"),
-    finalSub: document.getElementById("calcFinalSub"),
     finalTable: document.getElementById("calcFinalTable")
   };
 
-  var mode = "average";
   var sourceMode = "grades";
-  var taskSeq = 0;
-  var tasks = [];
+  var activitySeq = 0;
+
+  var INPUT_CLASS =
+    "w-full px-2.5 py-2 text-sm rounded-sm border border-gray-300 bg-white text-gray-900 focus:outline-none focus:border-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100";
+
+  var stages = [createStage("1"), createStage("2")];
 
   var GRADE_SCALE = [
     { note: 2, min: 60, label: "Aprobado" },
@@ -54,6 +44,22 @@
     { note: 4, min: 81, label: "Distinguido" },
     { note: 5, min: 91, label: "Sobresaliente" }
   ];
+
+  function createStage(id) {
+    return {
+      id: id,
+      mode: "average",
+      partial: document.getElementById("calcP" + id),
+      avg: document.getElementById("calcAvg" + id),
+      avgPanel: document.getElementById("calcAvgPanel" + id),
+      detailPanel: document.getElementById("calcDetailPanel" + id),
+      modeDetail: document.getElementById("calcModeDetail" + id),
+      rows: document.getElementById("calcActRows" + id),
+      add: document.getElementById("calcAddAct" + id),
+      summary: document.getElementById("calcWeightSummary" + id),
+      activities: []
+    };
+  }
 
   function roundHalfUp(value) {
     return Math.floor(value + 0.5);
@@ -82,6 +88,25 @@
     input.value = String(value);
   }
 
+  function readPoints(input) {
+    if (!input) return null;
+    var raw = input.value.trim().replace(",", ".");
+    if (raw === "") return null;
+    var value = Number(raw);
+    if (!isFinite(value)) return null;
+    return Math.max(0, value);
+  }
+
+  function normalizePoints(input) {
+    if (!input || input.value.trim() === "") return;
+    var value = readPoints(input);
+    if (value === null) {
+      input.value = "";
+      return;
+    }
+    input.value = String(value);
+  }
+
   function enforcePercentRange(input) {
     if (!input || input.value.trim() === "") return;
     var value = Number(input.value.trim().replace(",", "."));
@@ -101,15 +126,17 @@
   }
 
   /* ---------------------------------------------------------------------
-   * Tareas y laboratorios
+   * Actividades por etapa
    * ------------------------------------------------------------------ */
 
   function makeField(labelText, input, className) {
     var field = document.createElement("div");
-    field.className = "calc-task-field" + (className ? " " + className : "");
+    field.className =
+      "flex flex-col gap-1 min-w-0" + (className ? " " + className : "");
 
     var label = document.createElement("label");
-    label.className = "calc-task-label";
+    label.className =
+      "text-xs font-semibold text-gray-500 dark:text-zinc-400";
     label.textContent = labelText;
 
     field.appendChild(label);
@@ -117,50 +144,66 @@
     return field;
   }
 
-  function createTaskRow(task) {
+  function createActivityRow(stage, activity) {
     var row = document.createElement("div");
-    row.className = "calc-task-row";
-    row.dataset.id = task.id;
+    row.className =
+      "flex flex-wrap items-end gap-2 p-3 border border-gray-200 dark:border-zinc-800 rounded-sm bg-gray-50 dark:bg-zinc-950";
+    row.dataset.id = activity.id;
 
     var nameInput = document.createElement("input");
     nameInput.type = "text";
-    nameInput.className = "calc-input";
-    nameInput.placeholder = "Ej: Tarea 1";
-    nameInput.value = task.name || "";
+    nameInput.className = INPUT_CLASS;
+    nameInput.placeholder = "Ej: Actividad 1";
+    nameInput.value = activity.name || "";
     nameInput.setAttribute("aria-label", "Nombre de la actividad");
     nameInput.addEventListener("input", function () {
-      task.name = nameInput.value;
+      activity.name = nameInput.value;
     });
 
-    var gradeInput = document.createElement("input");
-    gradeInput.type = "number";
-    gradeInput.className = "calc-input";
-    gradeInput.min = "0";
-    gradeInput.max = "100";
-    gradeInput.step = "0.01";
-    gradeInput.inputMode = "decimal";
-    gradeInput.placeholder = "%";
-    gradeInput.setAttribute("aria-label", "Nota de la actividad");
-    gradeInput.value = task.grade || "";
-    gradeInput.addEventListener("input", function () {
-      enforcePercentRange(gradeInput);
+    var maxInput = document.createElement("input");
+    maxInput.type = "number";
+    maxInput.className = INPUT_CLASS;
+    maxInput.min = "0";
+    maxInput.step = "0.01";
+    maxInput.inputMode = "decimal";
+    maxInput.placeholder = "35pts";
+    maxInput.setAttribute("aria-label", "Puntaje máximo de la actividad");
+    maxInput.value = activity.max || "";
+    maxInput.addEventListener("input", function () {
       calculate();
     });
-    gradeInput.addEventListener("blur", function () {
-      normalizeInput(gradeInput);
+    maxInput.addEventListener("blur", function () {
+      normalizePoints(maxInput);
+      calculate();
+    });
+
+    var obtainedInput = document.createElement("input");
+    obtainedInput.type = "number";
+    obtainedInput.className = INPUT_CLASS;
+    obtainedInput.min = "0";
+    obtainedInput.step = "0.01";
+    obtainedInput.inputMode = "decimal";
+    obtainedInput.placeholder = "24pts";
+    obtainedInput.setAttribute("aria-label", "Puntaje obtenido en la actividad");
+    obtainedInput.value = activity.obtained || "";
+    obtainedInput.addEventListener("input", function () {
+      calculate();
+    });
+    obtainedInput.addEventListener("blur", function () {
+      normalizePoints(obtainedInput);
       calculate();
     });
 
     var weightInput = document.createElement("input");
     weightInput.type = "number";
-    weightInput.className = "calc-input";
+    weightInput.className = INPUT_CLASS;
     weightInput.min = "0";
     weightInput.max = "100";
     weightInput.step = "0.01";
     weightInput.inputMode = "decimal";
     weightInput.placeholder = "Auto";
     weightInput.setAttribute("aria-label", "Peso de la actividad");
-    weightInput.value = task.weight || "";
+    weightInput.value = activity.weight || "";
     weightInput.addEventListener("input", function () {
       enforcePercentRange(weightInput);
       calculate();
@@ -170,61 +213,71 @@
       calculate();
     });
 
-    task.gradeInput = gradeInput;
-    task.weightInput = weightInput;
+    activity.maxInput = maxInput;
+    activity.obtainedInput = obtainedInput;
+    activity.weightInput = weightInput;
 
     var removeButton = document.createElement("button");
     removeButton.type = "button";
-    removeButton.className = "calc-task-remove";
+    removeButton.className =
+      "inline-flex items-center justify-center w-8 h-8 rounded-sm text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer transition-colors";
     removeButton.setAttribute("aria-label", "Eliminar actividad");
     removeButton.innerHTML =
       '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>';
     removeButton.addEventListener("click", function () {
-      tasks = tasks.filter(function (item) {
-        return item.id !== task.id;
+      stage.activities = stage.activities.filter(function (item) {
+        return item.id !== activity.id;
       });
       row.remove();
       calculate();
     });
 
-    var nameField = makeField("Actividad", nameInput, "calc-task-name");
-    row.appendChild(nameField);
-    row.appendChild(makeField("Nota", gradeInput));
-    row.appendChild(makeField("Peso", weightInput));
+    row.appendChild(makeField("Actividad", nameInput, "flex-1"));
+    row.appendChild(makeField("Total", maxInput, "w-24"));
+    row.appendChild(makeField("Alcanzado", obtainedInput, "w-24"));
+    row.appendChild(makeField("Peso", weightInput, "w-24"));
     row.appendChild(removeButton);
 
     return row;
   }
 
-  function addTask() {
-    var task = {
-      id: "task-" + ++taskSeq,
+  function addActivity(stage) {
+    var activity = {
+      id: "act-" + stage.id + "-" + ++activitySeq,
       name: "",
-      grade: "",
+      max: "",
+      obtained: "",
       weight: ""
     };
 
-    tasks.push(task);
-    els.taskRows.appendChild(createTaskRow(task));
+    stage.activities.push(activity);
+    stage.rows.appendChild(createActivityRow(stage, activity));
     calculate();
-    return task;
+    return activity;
   }
 
-  function computeTasks() {
-    if (mode === "average") {
-      var average = readNumber(els.taskAverage);
+  function computeStageActivities(stage) {
+    if (stage.mode === "average") {
       return {
-        value: average,
+        value: readNumber(stage.avg),
         error: null,
-        detail: null
+        detail: null,
+        manual: true
       };
     }
 
-    var rows = tasks
-      .map(function (task) {
+    var rows = stage.activities
+      .map(function (activity) {
+        var max = readPoints(activity.maxInput);
+        var obtained = readPoints(activity.obtainedInput);
+        var grade =
+          max !== null && max > 0 && obtained !== null
+            ? Math.min(100, (obtained / max) * 100)
+            : null;
+
         return {
-          grade: readNumber(task.gradeInput),
-          weight: readNumber(task.weightInput)
+          grade: grade,
+          weight: readNumber(activity.weightInput)
         };
       })
       .filter(function (row) {
@@ -235,7 +288,8 @@
       return {
         value: null,
         error: null,
-        detail: { empty: true }
+        detail: { empty: true },
+        manual: false
       };
     }
 
@@ -254,7 +308,8 @@
           "Los pesos asignados suman " +
           formatPct(specified) +
           ". No pueden superar el 100%.",
-        detail: { specified: specified, blankCount: blankCount }
+        detail: { specified: specified, blankCount: blankCount },
+        manual: false
       };
     }
 
@@ -265,7 +320,8 @@
           "Los pesos deben sumar 100%. Actualmente suman " +
           formatPct(specified) +
           ".",
-        detail: { specified: specified, blankCount: blankCount }
+        detail: { specified: specified, blankCount: blankCount },
+        manual: false
       };
     }
 
@@ -284,7 +340,8 @@
       return {
         value: null,
         error: "Asigná al menos un peso mayor a 0 para calcular.",
-        detail: null
+        detail: null,
+        manual: false
       };
     }
 
@@ -292,44 +349,26 @@
       value: weightedSum / totalWeight,
       error: null,
       detail: {
-        empty: false,
         specified: specified,
         blankCount: blankCount,
         autoWeight: autoWeight,
         totalWeight: totalWeight
-      }
+      },
+      manual: false
     };
   }
 
-  function renderWeightSummary(result) {
-    if (mode === "average") {
-      els.weightSummary.hidden = true;
-      return;
-    }
-
+  function renderStageSummary(stage, result) {
     if (result.error) {
-      els.weightSummary.hidden = false;
-      els.weightSummary.classList.add("calc-summary--error");
-      els.weightSummary.textContent = result.error;
+      stage.summary.hidden = false;
+      stage.summary.classList.add("calc-summary--error");
+      stage.summary.textContent = result.error;
       return;
     }
 
-    if (!result.detail || result.detail.empty) {
-      els.weightSummary.hidden = true;
-      els.weightSummary.classList.remove("calc-summary--error");
-      els.weightSummary.textContent = "";
-      return;
-    }
-
-    els.weightSummary.hidden = false;
-    els.weightSummary.classList.remove("calc-summary--error");
-    els.weightSummary.textContent =
-      "Los pesos suman 100%." +
-      (result.detail.blankCount > 0
-        ? " " +
-          formatPct(result.detail.autoWeight) +
-          " se reparte automáticamente."
-        : "");
+    stage.summary.hidden = true;
+    stage.summary.classList.remove("calc-summary--error");
+    stage.summary.textContent = "";
   }
 
   /* ---------------------------------------------------------------------
@@ -337,99 +376,114 @@
    * ------------------------------------------------------------------ */
 
   function calculate() {
-    var p1 = null;
-    var p2 = null;
-    var p1Value = 0;
-    var p2Value = 0;
-    var partialRounded = null;
-    var hasProcess = false;
-
-    if (sourceMode === "grades") {
-      p1 = readNumber(els.p1);
-      p2 = readNumber(els.p2);
-      hasProcess = p1 !== null || p2 !== null;
-      p1Value = p1 === null ? 0 : p1;
-      p2Value = p2 === null ? 0 : p2;
-      partialRounded = hasProcess
-        ? roundHalfUp((p1Value + p2Value) / 2)
-        : null;
-    }
-
-    var taskResult =
-      sourceMode === "grades"
-        ? computeTasks()
-        : { value: null, error: null };
-    var taskRaw = taskResult.value;
-    var taskRounded = taskRaw === null ? null : roundHalfUp(taskRaw);
-
-    var pp = null;
-    if (sourceMode === "direct") {
-      var directPP = readNumber(els.ppDirect);
-      hasProcess = directPP !== null;
-      if (hasProcess) pp = roundHalfUp(directPP);
-    } else if (partialRounded !== null && taskRounded !== null) {
-      pp = roundHalfUp(0.5 * partialRounded + 0.5 * taskRounded);
-    }
-
     var attendance = readNumber(els.attendance);
     var finals =
       attendance === null ? null : attendance < 50 ? 0 : attendance < 70 ? 1 : 2;
 
+    var stageData = stages.map(function (stage) {
+      var partial = readNumber(stage.partial);
+      var activities = computeStageActivities(stage);
+      var activitiesValue = activities.value;
+      var value =
+        partial !== null && activitiesValue !== null
+          ? roundHalfUp(0.5 * partial + 0.5 * activitiesValue)
+          : null;
+
+      return {
+        partial: partial,
+        activities: activities,
+        activitiesValue: activitiesValue,
+        value: value
+      };
+    });
+
+    var hasProcess = false;
+    var pp = null;
+
+    if (sourceMode === "direct") {
+      var directPP = readNumber(els.ppDirect);
+      hasProcess = directPP !== null;
+      if (hasProcess) pp = roundHalfUp(directPP);
+    } else {
+      hasProcess =
+        stageData[0].value !== null && stageData[1].value !== null;
+      if (hasProcess) {
+        pp = roundHalfUp((stageData[0].value + stageData[1].value) / 2);
+      }
+    }
+
     var minRec = null;
+    var recBlock = null;
+    var lowIndex = -1;
+
     if (
       sourceMode === "grades" &&
-      taskRounded !== null &&
+      hasProcess &&
       pp !== null &&
-      taskRounded >= 60 &&
       pp < 60 &&
       attendance !== null &&
       attendance >= 50
     ) {
-      var bestPartial = Math.max(p1Value, p2Value);
-      for (var candidate = 0; candidate <= 100; candidate += 1) {
-        var candidatePartial = roundHalfUp((bestPartial + candidate) / 2);
-        var candidatePP = roundHalfUp(
-          0.5 * candidatePartial + 0.5 * taskRounded
-        );
-        if (candidatePP >= 60) {
-          minRec = candidate;
-          break;
+      lowIndex =
+        stageData[0].value <= stageData[1].value ? 0 : 1;
+
+      var lowActivities = stageData[lowIndex].activitiesValue;
+      if (lowActivities !== null && lowActivities >= 60) {
+        var otherValue = stageData[1 - lowIndex].value;
+        for (var candidate = 0; candidate <= 100; candidate += 1) {
+          var candidateStage = roundHalfUp(
+            0.5 * candidate + 0.5 * lowActivities
+          );
+          var candidatePP = roundHalfUp(
+            (candidateStage + otherValue) / 2
+          );
+          if (candidatePP >= 60) {
+            minRec = candidate;
+            break;
+          }
         }
+      } else {
+        recBlock = "activities";
       }
     }
 
     if (sourceMode === "grades") {
-      renderWeightSummary(taskResult);
+      stages.forEach(function (stage, index) {
+        renderStageSummary(stage, stageData[index].activities);
+      });
     }
-    updateBreakdown(partialRounded, taskRounded, attendance, pp);
+
+    updateBreakdown(stageData, attendance, pp);
     updatePP(pp);
     updateStatus({
-      sourceMode: sourceMode,
+      stageData: stageData,
       hasProcess: hasProcess,
-      taskRounded: taskRounded,
-      taskError: taskResult.error,
       pp: pp,
       attendance: attendance,
       finals: finals,
       minRec: minRec,
-      p1Value: p1Value,
-      p2Value: p2Value
+      recBlock: recBlock,
+      lowIndex: lowIndex
     });
-    updateFinalCard(pp, taskRounded, attendance);
+    updateFinalCard(pp, attendance);
   }
 
-  function updateBreakdown(partialRounded, taskRounded, attendance, pp) {
+  function updateBreakdown(stageData, attendance, pp) {
     var direct = sourceMode === "direct";
-    els.partialLabel.textContent = direct ? "Proceso" : "Parciales";
-    els.partialValue.textContent = direct
+
+    els.stage1Label.textContent = direct ? "Proceso" : "Etapa 1";
+    els.stage1Value.textContent = direct
       ? pp === null
         ? "--"
         : formatPct(pp)
-      : partialRounded === null
+      : stageData[0].value === null
         ? "--"
-        : formatPct(partialRounded);
-    els.taskValue.textContent =
-      taskRounded === null ? "--" : formatPct(taskRounded);
+        : formatPct(stageData[0].value);
+
+    els.stage2Item.hidden = direct;
+    els.stage2Value.textContent =
+      stageData[1].value === null ? "--" : formatPct(stageData[1].value);
+
     els.attendanceValue.textContent =
       attendance === null ? "--" : formatPct(attendance);
   }
@@ -441,7 +495,7 @@
       (pp === null ? 0 : clamp(pp, 0, 100)) + "%";
   }
 
-  function setStatus(tone, badgeText, title, text, recHtml) {
+  function setStatus(tone, title, text, recHtml) {
     els.meter.dataset.tone = tone;
     els.status.dataset.tone = tone;
     els.statusTitle.textContent = title;
@@ -458,47 +512,24 @@
   }
 
   function updateStatus(state) {
-    if (state.taskError) {
+    var stageErrors = state.stageData
+      .map(function (stage) {
+        return stage.activities.error;
+      })
+      .filter(Boolean);
+
+    if (stageErrors.length > 0) {
       setStatus(
         "danger",
         "Revisá los pesos",
         "Los pesos de las actividades no son válidos",
-        state.taskError
+        stageErrors[0]
       );
       return;
     }
 
-    var missing = [];
-
-    if (!state.hasProcess) {
-      missing.push(
-        state.sourceMode === "direct"
-          ? "tu promedio de proceso"
-          : "las notas de los parciales"
-      );
-    }
-    if (state.sourceMode === "grades" && state.taskRounded === null) {
-      missing.push("el promedio de tareas");
-    }
-    if (state.attendance === null) missing.push("la asistencia");
-
-    if (missing.length > 0) {
-      setStatus(
-        "neutral",
-        "Faltan datos",
-        "Completá tus notas",
-        "Falta ingresar " + missing.join(", ") + "."
-      );
-      return;
-    }
-
-    if (state.sourceMode === "grades" && state.taskRounded < 60) {
-      setStatus(
-        "danger",
-        "Reprobado",
-        "Mínimo de tareas",
-        "El mínimo es 60% en tareas."
-      );
+    if (!state.hasProcess || state.attendance === null) {
+      setStatus("neutral", "Faltan datos", "");
       return;
     }
 
@@ -523,12 +554,22 @@
       return;
     }
 
-    if (state.sourceMode === "direct") {
+    if (sourceMode === "direct") {
       setStatus(
         "warning",
         "Recuperatorio",
         "Recuperatorio",
         "Para calcular la nota mínima, cambiá a “Calcular desde notas”."
+      );
+      return;
+    }
+
+    if (state.recBlock === "activities") {
+      setStatus(
+        "danger",
+        "No habilitado",
+        "Actividades insuficientes",
+        "La etapa con menor promedio necesita al menos 60% en actividades para rendir el recuperatorio."
       );
       return;
     }
@@ -545,7 +586,6 @@
 
     setStatus(
       "warning",
-      "Recuperatorio",
       "Recuperatorio",
       "",
       "Mínimo requerido: <strong>" + formatPct(state.minRec) + "</strong>"
@@ -564,14 +604,9 @@
     return null;
   }
 
-  function updateFinalCard(pp, taskRounded, attendance) {
+  function updateFinalCard(pp, attendance) {
     var canTakeFinal =
-      pp !== null &&
-      pp >= 60 &&
-      attendance !== null &&
-      attendance >= 50 &&
-      (sourceMode === "direct" ||
-        (taskRounded !== null && taskRounded >= 60));
+      pp !== null && pp >= 60 && attendance !== null && attendance >= 50;
 
     if (!canTakeFinal) {
       els.finalCard.hidden = true;
@@ -579,8 +614,6 @@
     }
 
     els.finalCard.hidden = false;
-    els.finalSub.textContent =
-      "Mínimo requerido en el examen final para cada nota.";
 
     var html = "";
 
@@ -615,33 +648,28 @@
    * Interfaz
    * ------------------------------------------------------------------ */
 
-  function setMode(nextMode) {
-    mode = nextMode;
-    var isAverage = mode === "average";
+  function setStageMode(stage, nextMode) {
+    stage.mode = nextMode;
+    var average = nextMode === "average";
 
-    els.modeAverage.setAttribute("aria-pressed", String(isAverage));
-    els.modeDetail.setAttribute("aria-pressed", String(!isAverage));
-    els.averagePanel.hidden = !isAverage;
-    els.detailPanel.hidden = isAverage;
+    stage.modeDetail.checked = !average;
+    stage.avgPanel.hidden = !average;
+    stage.detailPanel.hidden = average;
 
     calculate();
   }
 
-  els.modeAverage.addEventListener("click", function () {
-    setMode("average");
-  });
+  stages.forEach(function (stage) {
+    stage.modeDetail.addEventListener("change", function () {
+      setStageMode(stage, stage.modeDetail.checked ? "detail" : "average");
+    });
 
-  els.modeDetail.addEventListener("click", function () {
-    setMode("detail");
-  });
+    stage.add.addEventListener("click", function () {
+      var activity = addActivity(stage);
+      activity.maxInput.focus();
+    });
 
-  els.addTask.addEventListener("click", function () {
-    var task = addTask();
-    task.gradeInput.focus();
-  });
-
-  [els.p1, els.p2, els.ppDirect, els.taskAverage, els.attendance].forEach(
-    function (input) {
+    [stage.partial, stage.avg].forEach(function (input) {
       input.addEventListener("input", function () {
         enforcePercentRange(input);
         calculate();
@@ -650,8 +678,19 @@
         normalizeInput(input);
         calculate();
       });
-    }
-  );
+    });
+  });
+
+  [els.ppDirect, els.attendance].forEach(function (input) {
+    input.addEventListener("input", function () {
+      enforcePercentRange(input);
+      calculate();
+    });
+    input.addEventListener("blur", function () {
+      normalizeInput(input);
+      calculate();
+    });
+  });
 
   function setSourceMode(nextMode) {
     sourceMode = nextMode;
@@ -659,10 +698,8 @@
 
     els.sourceGrades.setAttribute("aria-pressed", String(grades));
     els.sourceDirect.setAttribute("aria-pressed", String(!grades));
-    els.partialCard.hidden = !grades;
+    els.stagesContainer.hidden = !grades;
     els.directCard.hidden = grades;
-    els.tasksCard.hidden = !grades;
-    els.taskBreakdown.hidden = !grades;
     els.attendanceStep.textContent = grades ? "3" : "2";
     els.finalStep.textContent = grades ? "4" : "3";
 

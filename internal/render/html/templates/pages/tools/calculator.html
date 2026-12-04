@@ -17,230 +17,158 @@
 {{ end }}
 
 {{ define "custom_head" }}
-  <link rel="stylesheet" href="/static/css/calculator.css?10" />
-  <script src="/static/js/calculator.js?20" defer></script>
+  <link rel="stylesheet" href="/static/css/calculator.css?13" />
+  <script src="/static/js/calculator.js?27" defer></script>
 {{ end }}
 
 {{ define "content" }}
-  <div class="calc-page">
-    <header class="calc-header">
-      <h1 class="calc-title">Calculadora de notas</h1>
-      <p class="calc-lede">
-        Podés consultar la <a href="/guides/calculo_notas">guía de cálculo de notas</a> para ver
+  <div class="max-w-7xl mx-auto flex flex-col gap-6">
+    <header class="flex flex-col gap-3">
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-zinc-100 tracking-tight">Calculadora de notas</h1>
+      <p class="max-w-2xl text-sm text-gray-500 dark:text-zinc-400 leading-relaxed">
+        Podés consultar la <a href="/guides/calculo_notas" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline">guía de cálculo de notas</a> para ver
         el detalle como se realiza el calculo de notas y habilitacion de examenes.
       </p>
     </header>
 
-    <div class="calc-grid">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
       <!-- ENTRADAS -->
-      <div class="calc-column">
-        <div class="calc-source">
-          <span class="calc-source-label">¿Cómo querés calcular?</span>
+      <div class="flex flex-col gap-5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-4 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900">
+          <span class="text-xs font-semibold text-gray-500 dark:text-zinc-400">¿Cómo querés calcular?</span>
           <div class="calc-segment" role="group" aria-label="Modo de cálculo">
-            <button
-              type="button"
-              id="calcSourceGrades"
-              data-source-mode="grades"
-              aria-pressed="true">
-              Calcular desde notas
+            <button type="button" id="calcSourceGrades" data-source-mode="grades" aria-pressed="true">
+              Detallar notas
             </button>
-            <button
-              type="button"
-              id="calcSourceDirect"
-              data-source-mode="direct"
-              aria-pressed="false">
-              Ya tengo mi proceso
+            <button type="button" id="calcSourceDirect" data-source-mode="direct" aria-pressed="false">
+              Ya tengo mi PEP
             </button>
           </div>
         </div>
 
-        <!-- 1. PARCIALES -->
-        <section
-          id="calcPartialCard"
-          class="calc-card"
-          aria-labelledby="calc-partials-title">
-          <div class="calc-card-head">
-            <span class="calc-step" aria-hidden="true">1</span>
-            <div>
-              <h2 id="calc-partials-title" class="calc-card-title">
-                Exámenes parciales
-              </h2>
-            </div>
-          </div>
-
-          <div class="calc-fields">
-            <div class="calc-field">
-              <label class="calc-label" for="calcP1">Parcial 1</label>
-              <input
-                type="number"
-                id="calcP1"
-                class="calc-input"
-                min="0"
-                max="100"
-                step="0.01"
-                inputmode="decimal"
-                placeholder="Nota %" />
+        <!-- ETAPAS -->
+        <div id="calcStages" class="flex flex-col gap-5">
+          <section class="p-5 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900" aria-labelledby="calc-stage1-title">
+            <div class="flex items-start gap-3 mb-4">
+              <span class="inline-flex shrink-0 items-center justify-center w-7 h-7 rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 text-xs font-bold" aria-hidden="true">1</span>
+              <div>
+                <h2 id="calc-stage1-title" class="text-base font-bold text-gray-900 dark:text-zinc-100">Etapa 1</h2>
+              </div>
             </div>
 
-            <div class="calc-field">
-              <label class="calc-label" for="calcP2">Parcial 2</label>
-              <input
-                type="number"
-                id="calcP2"
-                class="calc-input"
-                min="0"
-                max="100"
-                step="0.01"
-                inputmode="decimal"
-                placeholder="Nota %" />
+            <div class="flex flex-col gap-1 min-w-0">
+              <label class="text-xs font-semibold text-gray-600 dark:text-zinc-300" for="calcP1">Parcial 1</label>
+              <input type="number" id="calcP1" class="w-full px-2.5 py-2 text-sm rounded-sm border border-gray-300 bg-white text-gray-900 focus:outline-none focus:border-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Nota %" />
             </div>
-          </div>
-        </section>
 
-        <!-- 1B. PROMEDIO DE PROCESO DIRECTO -->
-        <section
-          id="calcDirectCard"
-          class="calc-card"
-          aria-labelledby="calc-direct-title"
-          hidden>
-          <div class="calc-card-head">
-            <span class="calc-step" aria-hidden="true">1</span>
-            <div>
-              <h2 id="calc-direct-title" class="calc-card-title">
-                Promedio de proceso (PEP)
-              </h2>
-            </div>
-          </div>
-
-          <div class="calc-field">
-            <label class="calc-label" for="calcPPDirect">
-              Promedio de proceso
+            <label class="calc-switch" for="calcModeDetail1">
+              <input type="checkbox" id="calcModeDetail1" />
+              <span class="calc-switch-track" aria-hidden="true">
+                <span class="calc-switch-thumb"></span>
+              </span>
+              <span>Detallar actividades</span>
             </label>
-            <input
-              type="number"
-              id="calcPPDirect"
-              class="calc-input"
-              min="0"
-              max="100"
-              step="0.01"
-              inputmode="decimal"
-              placeholder="Nota %" />
-          </div>
-        </section>
 
-        <!-- 2. TAREAS -->
-        <section
-          id="calcTasksCard"
-          class="calc-card"
-          aria-labelledby="calc-tasks-title">
-          <div class="calc-card-head">
-            <span class="calc-step" aria-hidden="true">2</span>
-            <div>
-              <h2 id="calc-tasks-title" class="calc-card-title">
-                Tareas y laboratorios
-              </h2>
+            <div id="calcAvgPanel1">
+              <div class="flex flex-col gap-1 min-w-0">
+                <label class="text-xs font-semibold text-gray-600 dark:text-zinc-300" for="calcAvg1">Promedio de actividades</label>
+                <input type="number" id="calcAvg1" class="w-full px-2.5 py-2 text-sm rounded-sm border border-gray-300 bg-white text-gray-900 focus:outline-none focus:border-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Nota %" />
+              </div>
             </div>
-          </div>
 
-          <div class="calc-mode-row">
-            <div class="calc-segment" role="group" aria-label="Forma de carga">
-              <button
-                type="button"
-                id="calcModeAverage"
-                data-task-mode="average"
-                aria-pressed="true">
-                Tengo el promedio
+            <div id="calcDetailPanel1" hidden>
+              <div id="calcActRows1" class="flex flex-col gap-2"></div>
+
+              <button type="button" id="calcAddAct1" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 border border-dashed border-gray-300 dark:border-zinc-700 rounded-sm text-xs font-semibold text-gray-500 dark:text-zinc-400 cursor-pointer hover:border-primary-400 hover:text-gray-900 dark:hover:text-zinc-100 transition-colors">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
+                Agregar actividad
               </button>
-              <button
-                type="button"
-                id="calcModeDetail"
-                data-task-mode="detail"
-                aria-pressed="false">
-                Detallar actividades
-              </button>
+
+              <div id="calcWeightSummary1" class="calc-summary" aria-live="polite" hidden></div>
             </div>
-          </div>
+          </section>
 
-          <div id="calcAveragePanel">
-            <div class="calc-field">
-              <label class="calc-label" for="calcTaskAverage">
-                Promedio de tareas y laboratorios
-              </label>
-              <input
-                type="number"
-                id="calcTaskAverage"
-                class="calc-input"
-                min="0"
-                max="100"
-                step="0.01"
-                inputmode="decimal"
-                placeholder="Nota %" />
+          <section class="p-5 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900" aria-labelledby="calc-stage2-title">
+            <div class="flex items-start gap-3 mb-4">
+              <span class="inline-flex shrink-0 items-center justify-center w-7 h-7 rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 text-xs font-bold" aria-hidden="true">2</span>
+              <div>
+                <h2 id="calc-stage2-title" class="text-base font-bold text-gray-900 dark:text-zinc-100">Etapa 2</h2>
+              </div>
             </div>
-          </div>
 
-          <div id="calcDetailPanel" hidden>
-            <div id="calcTaskRows" class="calc-tasks"></div>
-
-            <button type="button" id="calcAddTask" class="calc-add">
-              <svg
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                aria-hidden="true">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M12 5v14M5 12h14" />
-              </svg>
-              Agregar actividad
-            </button>
-
-            <div
-              id="calcWeightSummary"
-              class="calc-summary"
-              aria-live="polite"
-              hidden></div>
-          </div>
-        </section>
-
-        <!-- 3. ASISTENCIA -->
-        <section class="calc-card" aria-labelledby="calc-attendance-title">
-          <div class="calc-card-head">
-            <span id="calcAttendanceStep" class="calc-step" aria-hidden="true"
-              >3</span
-            >
-            <div>
-              <h2 id="calc-attendance-title" class="calc-card-title">
-                Asistencia
-              </h2>
+            <div class="flex flex-col gap-1 min-w-0">
+              <label class="text-xs font-semibold text-gray-600 dark:text-zinc-300" for="calcP2">Parcial 2</label>
+              <input type="number" id="calcP2" class="w-full px-2.5 py-2 text-sm rounded-sm border border-gray-300 bg-white text-gray-900 focus:outline-none focus:border-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Nota %" />
             </div>
-          </div>
 
-          <div class="calc-field">
-            <label class="calc-label" for="calcAttendance">
-              Porcentaje de asistencia
+            <label class="calc-switch" for="calcModeDetail2">
+              <input type="checkbox" id="calcModeDetail2" />
+              <span class="calc-switch-track" aria-hidden="true">
+                <span class="calc-switch-thumb"></span>
+              </span>
+              <span>Detallar actividades</span>
             </label>
-            <input
-              type="number"
-              id="calcAttendance"
-              class="calc-input"
-              min="0"
-              max="100"
-              step="0.01"
-              inputmode="decimal"
-              placeholder="Ej: 75" />
+
+            <div id="calcAvgPanel2">
+              <div class="flex flex-col gap-1 min-w-0">
+                <label class="text-xs font-semibold text-gray-600 dark:text-zinc-300" for="calcAvg2">Promedio de actividades</label>
+                <input type="number" id="calcAvg2" class="w-full px-2.5 py-2 text-sm rounded-sm border border-gray-300 bg-white text-gray-900 focus:outline-none focus:border-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Nota %" />
+              </div>
+            </div>
+
+            <div id="calcDetailPanel2" hidden>
+              <div id="calcActRows2" class="flex flex-col gap-2"></div>
+
+              <button type="button" id="calcAddAct2" class="inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 border border-dashed border-gray-300 dark:border-zinc-700 rounded-sm text-xs font-semibold text-gray-500 dark:text-zinc-400 cursor-pointer hover:border-primary-400 hover:text-gray-900 dark:hover:text-zinc-100 transition-colors">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+                </svg>
+                Agregar actividad
+              </button>
+
+              <div id="calcWeightSummary2" class="calc-summary" aria-live="polite" hidden></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PROCESO DIRECTO -->
+        <section id="calcDirectCard" class="p-5 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900" aria-labelledby="calc-direct-title" hidden>
+          <div class="flex items-start gap-3 mb-4">
+            <span class="inline-flex shrink-0 items-center justify-center w-7 h-7 rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 text-xs font-bold" aria-hidden="true">1</span>
+            <div>
+              <h2 id="calc-direct-title" class="text-base font-bold text-gray-900 dark:text-zinc-100">Promedio de proceso (PEP)</h2>
+            </div>
           </div>
 
+          <div class="flex flex-col gap-1 min-w-0">
+            <label class="text-xs font-semibold text-gray-600 dark:text-zinc-300" for="calcPPDirect">Promedio de proceso</label>
+            <input type="number" id="calcPPDirect" class="w-full px-2.5 py-2 text-sm rounded-sm border border-gray-300 bg-white text-gray-900 focus:outline-none focus:border-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Nota %" />
+          </div>
+        </section>
+
+        <!-- ASISTENCIA -->
+        <section class="p-5 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900" aria-labelledby="calc-attendance-title">
+          <div class="flex items-start gap-3 mb-4">
+            <span id="calcAttendanceStep" class="inline-flex shrink-0 items-center
+                        justify-center w-7 h-7 rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 text-xs font-bold" aria-hidden="true">3</span>
+            <div>
+              <h2 id="calc-attendance-title" class="text-base font-bold text-gray-900 dark:text-zinc-100">Asistencia</h2>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1 min-w-0">
+            <label class="text-xs font-semibold text-gray-600 dark:text-zinc-300" for="calcAttendance">Porcentaje de asistencia</label>
+            <input type="number" id="calcAttendance" class="w-full px-2.5 py-2 text-sm rounded-sm border border-gray-300 bg-white text-gray-900 focus:outline-none focus:border-primary-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100" min="0" max="100" step="0.01" inputmode="decimal" placeholder="Ej: 75" />
+          </div>
         </section>
       </div>
 
       <!-- RESULTADOS -->
-      <aside class="calc-side" aria-label="Resultados">
-        <section class="calc-card calc-result">
-          <span class="calc-pp-label">Promedio de proceso (PEP)</span>
+      <aside class="flex flex-col gap-5 min-w-0" aria-label="Resultados">
+        <section class="p-5 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900 text-center">
+          <span class="block text-xs font-semibold text-gray-500 dark:text-zinc-400">Promedio de proceso (PEP)</span>
           <span id="calcPP" class="calc-pp" aria-live="polite">--<small>%</small></span>
 
           <div id="calcMeter" class="calc-meter" aria-hidden="true">
@@ -250,14 +178,12 @@
 
           <div class="calc-breakdown">
             <div class="calc-breakdown-item">
-              <span id="calcPartialLabel" class="calc-breakdown-label"
-                >Parciales</span
-              >
-              <span id="calcPartialValue" class="calc-breakdown-value">--</span>
+              <span id="calcStage1Label" class="calc-breakdown-label">Etapa 1</span>
+              <span id="calcStage1Value" class="calc-breakdown-value">--</span>
             </div>
-            <div id="calcTaskBreakdown" class="calc-breakdown-item">
-              <span class="calc-breakdown-label">Tareas</span>
-              <span id="calcTaskValue" class="calc-breakdown-value">--</span>
+            <div id="calcStage2Item" class="calc-breakdown-item">
+              <span class="calc-breakdown-label">Etapa 2</span>
+              <span id="calcStage2Value" class="calc-breakdown-value">--</span>
             </div>
             <div class="calc-breakdown-item">
               <span class="calc-breakdown-label">Asistencia</span>
@@ -265,34 +191,19 @@
             </div>
           </div>
 
-          <div
-            id="calcStatus"
-            class="calc-status"
-            data-tone="neutral"
-            aria-live="polite">
-            <p id="calcStatusTitle" class="calc-status-title">
-              Completá tus notas
-            </p>
-            <p id="calcStatusText" class="calc-status-text">
-              Necesitamos los parciales y el promedio de tareas para calcular tu
-              promedio de proceso.
-            </p>
+          <div id="calcStatus" class="calc-status" data-tone="neutral" aria-live="polite">
+            <p id="calcStatusTitle" class="calc-status-title">Faltan datos</p>
+            <p id="calcStatusText" class="calc-status-text" hidden></p>
             <div id="calcRecBox" class="calc-rec" hidden></div>
           </div>
         </section>
 
-        <section
-          id="calcFinalCard"
-          class="calc-card"
-          aria-labelledby="calc-final-title"
-          hidden>
-          <div class="calc-card-head">
-            <span id="calcFinalStep" class="calc-step" aria-hidden="true">4</span>
+        <section id="calcFinalCard" class="p-5 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900" aria-labelledby="calc-final-title" hidden>
+          <div class="flex items-start gap-3 mb-4">
+            <span id="calcFinalStep" class="inline-flex shrink-0 items-center justify-center
+                        w-7 h-7 rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 text-xs font-bold" aria-hidden="true">4</span>
             <div>
-              <h2 id="calc-final-title" class="calc-card-title">
-                Escala de examen final
-              </h2>
-              <p id="calcFinalSub" class="calc-card-sub"></p>
+              <h2 id="calc-final-title" class="text-base font-bold text-gray-900 dark:text-zinc-100">Escala de Notas</h2>
             </div>
           </div>
 
@@ -308,17 +219,17 @@
             </table>
           </div>
 
-          <p class="calc-help" style="margin-top: 0.6rem">
-            El examen final exige un puntaje mínimo del 50% para aprobar la materia.
+          <p class="mt-3 text-xs text-gray-500 dark:text-zinc-400 leading-relaxed">
+            El examen final exige un puntaje mínimo del 50% para aprobar.
           </p>
         </section>
 
-        <section class="calc-card calc-rules">
-          <strong>Observación:</strong><br />
-            El PEP representa el 60% de la nota final. Para habilitar el examen final se
-            requiere un PEP de al menos 60% y alcanzar el 60% del puntaje de las tareas.
-            Para rendir el examen recuperatorio se requiere un mínimo de 50% de asistencia
-            y alcanzar el 60% del puntaje de las tareas.
+        <section class="p-5 border border-gray-200 dark:border-zinc-800 rounded-sm bg-white dark:bg-zinc-900 text-xs text-gray-500 dark:text-zinc-400 leading-relaxed">
+          <strong class="font-semibold text-gray-700 dark:text-zinc-200">Observación:</strong><br />
+          El PEP es el promedio de las dos etapas. Cada etapa combina 50% del
+          parcial y 50% de las actividades. Para habilitar el examen final se
+          requiere un PEP de al menos 60% y 50% de asistencia. Consultá la guía de
+          <a href="/guides/calculo_notas" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline">cálculo de notas</a> para saber acerca del recuperatorio.
         </section>
       </aside>
     </div>
