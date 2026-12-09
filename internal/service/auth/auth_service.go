@@ -9,7 +9,7 @@ import (
 	"github.com/elias-gill/poliplanner2/internal/model/user"
 	authRepo "github.com/elias-gill/poliplanner2/internal/repository/auth"
 	userRepo "github.com/elias-gill/poliplanner2/internal/repository/user"
-	"github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 )
 
 type SessionService struct {
@@ -54,7 +54,7 @@ func (a *SessionService) Login(ctx context.Context, login string, rawPassword st
 	s := auth.NewSession(u.ID)
 
 	if err := a.sessionStorer.Save(ctx, s); err != nil {
-		logger.Error("Session store failure", "error", err)
+		slog.Error("Session store failure", "error", err)
 		return nil, errors.Join(ErrSessionSaveFailed, err)
 	}
 

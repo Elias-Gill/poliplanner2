@@ -2,66 +2,55 @@ package main
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
+	"os"
 
 	"github.com/elias-gill/poliplanner2/internal/config"
-	"github.com/elias-gill/poliplanner2/internal/config/timezone"
-	"github.com/elias-gill/poliplanner2/internal/http/middleware"
 	"github.com/elias-gill/poliplanner2/internal/http/routes"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/auth"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/dashboard"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/excel"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/guides"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/news"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/schedules"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/tools"
-	"github.com/elias-gill/poliplanner2/internal/http/routes/user"
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/persistence"
-	render "github.com/elias-gill/poliplanner2/internal/render/html"
-	log "github.com/elias-gill/poliplanner2/logger"
+	"github.com/elias-gill/poliplanner2/logger"
 
 	services "github.com/elias-gill/poliplanner2/internal/service"
 
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite"
-
-	"github.com/go-chi/chi/v5"
 )
 
 func main() {
-	log.Info("Loading env configurations")
+	slog.Info("Loading env configurations")
 	cfg, err := config.Init()
 	if err != nil {
-		log.Error("Config load has errors", "err", err.Error())
+		slog.Error("Config load has errors", "err", err.Error())
 		return
 	}
 
-	log.InitLogger(log.Options{
-		Level:        cfg.Logging.Level,
-		LogDir:       cfg.Logging.Dir,
-		MaxSizeBytes: cfg.Logging.MaxSizeBytes,
-		RotateAfter:  cfg.Logging.RotateAfter,
-		Format:       cfg.Logging.Format,
-		Location:     timezone.ParaguayTZ,
+	logger.Setup(logger.Options{
+		Level:      cfg.Logging.Level,
+		File:       cfg.Logging.File,
+		MaxMB:      cfg.Logging.MaxMB,
+		MaxAgeDays: cfg.Logging.MaxAgeDays,
+		MaxBackups: cfg.Logging.MaxBackups,
 	})
-	log.Info("Logger initialized",
+	slog.Info("Logger initialized",
 		"level", cfg.Logging.Level,
-		"log_dir", cfg.Logging.Dir,
-		"format", cfg.Logging.Format,
-		"max_size_bytes", cfg.Logging.MaxSizeBytes,
-		"rotate_after", cfg.Logging.RotateAfter,
+		"log_file", cfg.Logging.File,
+		"max_size_mb", cfg.Logging.MaxMB,
+		"max_age_days", cfg.Logging.MaxAgeDays,
 	)
 
-	log.Info("Initializing db")
+	slog.Info("Initializing db")
 	conn, err := persistence.ConnectDB(cfg.Database.URL)
 	if err != nil {
-		panic(err)
+		slog.Error("Cannot connect to database", "error", err)
+		os.Exit(1)
 	}
 	defer conn.CloseDB()
 
-	log.Info("Running migrations")
+	slog.Info("Running migrations")
 	err = persistence.RunMigrations(cfg.Database.URL, cfg.Database.MigrationsDir)
 	if err != nil {
-		panic(err)
+		slog.Error("Error running migrations", "error", err)
+		os.Exit(1)
 	}
 
 	// Instantiate repositories
@@ -80,9 +69,9 @@ func main() {
 		LaboratoryRepo: sqliteStore.LaboratoryRepo,
 		AuthRepo:       sqliteStore.AuthRepo,
 		UserRepo:       sqliteStore.UserRepo,
-		TxManager:      sqliteStore.TxManager,
 		ScheduleRepo:   sqliteStore.ScheduleRepo,
 		AgendaRepo:     sqliteStore.AgendaRepo,
+		TxManager:      sqliteStore.TxManager,
 	}, services.AppConfig{
 		GoogleAPIKey: cfg.Excel.GoogleAPIKey,
 		EmailAPIKey:  cfg.Email.APIKey,
@@ -91,7 +80,11 @@ func main() {
 	})
 
 	// Setup http routers
-	r := initRouter(servs, cfg)
+	r, err := routes.InitRouters(servs, cfg)
+	if err != nil {
+		slog.Error("Cannot initialize chi router", "error", err)
+		os.Exit(1)
+	}
 
 	// Auto import new excel versions on startup (concurrently)
 	go func() {
@@ -103,62 +96,10 @@ func main() {
 	}()
 
 	// Start Server
-	log.Info("Server is running", "addr", cfg.Server.Addr)
+	slog.Info("Server is running", "addr", cfg.Server.Addr)
 	err = http.ListenAndServe(cfg.Server.Addr, r)
 	if err != nil {
-		panic(err)
+		slog.Error("Error running http server", "error", err)
+		os.Exit(1)
 	}
-}
-
-// initRouter builds, configs middlewares, and maps all the routes for the application.
-func initRouter(srvs *services.AppServices, cfg *config.Config) chi.Router {
-	// Start template manager
-	tmplManager, err := render.NewTemplateManager(cfg.Paths.TemplatesDir)
-	if err != nil {
-		log.Fatal("Error al cargar las plantillas", "error", err)
-	}
-
-	r := chi.NewRouter()
-
-	// Register middlewares
-	r.Use(middleware.HeadAsGet)
-	r.Use(middleware.NewSessionMiddleware(srvs.SessionService))
-
-	r.Mount("/", auth.NewHandler(tmplManager, srvs.UserService, srvs.SessionService, srvs.EmailService, cfg.Security.SecureHTTP).Routes())
-
-	r.Mount("/dashboard", dashboard.NewHandler(tmplManager, srvs.ScheduleService, srvs.AgendaService, srvs.CourseService, srvs.ExcelService, cfg.Security.SecureHTTP).Routes())
-
-	r.Mount("/schedule", schedules.NewHandler(
-		tmplManager,
-		srvs.ScheduleService,
-		srvs.CareerService,
-		srvs.CourseService,
-		srvs.CurriculumService,
-		cfg.Security.SecureHTTP,
-	).Routes())
-
-	r.Mount("/user", user.NewHandler(tmplManager, srvs.SessionService).Routes())
-
-	// Misc routers
-	r.Mount("/tools", tools.NewHandler(tmplManager, srvs.CareerService, srvs.CurriculumService, srvs.CourseService, srvs.TeacherService, srvs.ExcelService, srvs.SyncService).Routes())
-	r.Mount("/guides", guides.NewHandler(tmplManager).Routes())
-
-	r.Mount("/news", news.NewHandler(tmplManager).Routes())
-
-	// Admin routers
-	r.Mount("/excel", excel.NewHandler(tmplManager, srvs.ExcelService, srvs.SyncService, cfg.Security.UpdateKey, cfg.Excel.ScraperTimeout).Routes())
-
-	// Static files and assets mapping
-	staticDir := http.Dir(cfg.Paths.AssetsDir)
-	r.Handle("/static/*", http.StripPrefix("/static/", http.FileServer(staticDir)))
-	r.Handle("/sitemap.xml", http.FileServer(staticDir))
-	r.Handle("/robots.txt", http.FileServer(staticDir))
-	r.Handle("/service_worker.js", http.FileServer(staticDir))
-	r.Handle("/favicon.ico", http.FileServer(staticDir))
-	r.Handle("/googleb33441bbb10c2850.html", http.FileServer(staticDir))
-
-	// Fallback 404 handler
-	r.NotFound(routes.NotFound(tmplManager))
-
-	return r
 }

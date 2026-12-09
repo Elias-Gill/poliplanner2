@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
@@ -11,7 +12,6 @@ import (
 	"github.com/elias-gill/poliplanner2/internal/model/auth"
 	authModel "github.com/elias-gill/poliplanner2/internal/model/auth"
 	authSrv "github.com/elias-gill/poliplanner2/internal/service/auth"
-	"github.com/elias-gill/poliplanner2/logger"
 )
 
 var ProtectedRoutes = []string{
@@ -35,7 +35,7 @@ func NewSessionMiddleware(authManager *authSrv.SessionService) func(next http.Ha
 			// If session cookie is not present, redirect to the login page
 			cookie, err := r.Cookie(cookie.SessionIDCookie)
 			if err != nil {
-				logger.Debug("session middleware redirect", "cause", "cookie not present")
+				slog.Debug("session middleware redirect", "cause", "cookie not present")
 				utils.Redirect(w, r, loginPage)
 				return
 			}
@@ -45,7 +45,7 @@ func NewSessionMiddleware(authManager *authSrv.SessionService) func(next http.Ha
 
 			// If session authentication fails, then redirect to login page
 			if err != nil {
-				logger.Debug(
+				slog.Debug(
 					"session middleware redirect",
 					"cause", "invalid session",
 					"error", err,

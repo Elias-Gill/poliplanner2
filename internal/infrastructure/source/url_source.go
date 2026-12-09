@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/elias-gill/poliplanner2/internal/model/academic"
-	"github.com/elias-gill/poliplanner2/logger"
 )
 
 var urlHTTPClient = &http.Client{
@@ -45,7 +45,7 @@ func (s *URLSource) Content(ctx context.Context) (io.ReadCloser, error) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		logger.Info("Failed to download source", "source", s.URL, "status", resp.StatusCode)
+		slog.Info("Failed to download source", "source", s.URL, "status", resp.StatusCode)
 		resp.Body.Close()
 		return nil, fmt.Errorf("http status %d", resp.StatusCode)
 	}

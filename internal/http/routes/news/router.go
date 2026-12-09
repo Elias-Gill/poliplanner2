@@ -1,10 +1,10 @@
 package news
 
 import (
+	"log/slog"
 	"net/http"
 
 	render "github.com/elias-gill/poliplanner2/internal/render/html"
-	"github.com/elias-gill/poliplanner2/logger"
 	"github.com/go-chi/chi/v5"
 
 	utils "github.com/elias-gill/poliplanner2/internal/http"
@@ -36,13 +36,13 @@ func (h *Handler) Routes() chi.Router {
 func (h *Handler) limpieza(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.tmpl.RenderPage(w, "news/limpieza_secciones_fantasma.html", nil); err != nil {
-		logger.Error("Cannot render news template", "error", err)
+		slog.Error("Cannot render news template", "error", err)
 	}
 }
 
 func (h *Handler) encuestaConformidad(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.tmpl.RenderPage(w, "news/encuesta_conformidad.html", nil); err != nil {
-		logger.Error("Cannot render survey news template", "error", err)
+		slog.Error("Cannot render survey news template", "error", err)
 	}
 }

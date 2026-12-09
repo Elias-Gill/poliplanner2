@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/elias-gill/poliplanner2/logger"
 	brevo "github.com/getbrevo/brevo-go/lib"
+	"log/slog"
 )
 
 type EmailSender struct {
@@ -18,7 +18,7 @@ func New(apiKey string) *EmailSender {
 	client := &EmailSender{enabled: false}
 
 	if apiKey == "" {
-		logger.Warn("Email api key is not set, Email Service will be disabled")
+		slog.Warn("Email api key is not set, Email Service will be disabled")
 		return client
 	}
 
@@ -28,14 +28,14 @@ func New(apiKey string) *EmailSender {
 	cfg.AddDefaultHeader("api-key", apiKey)
 	client.client = brevo.NewAPIClient(cfg)
 
-	logger.Info("Email service configured")
+	slog.Info("Email service configured")
 
 	return client
 }
 
 func (e *EmailSender) SendRecoveryEmail(to string, recToken string) error {
 	if !e.enabled {
-		logger.Debug("Email support is disabled")
+		slog.Debug("Email support is disabled")
 		return fmt.Errorf("Email service is disabled")
 	}
 
@@ -89,7 +89,7 @@ func (e *EmailSender) SendRecoveryEmail(to string, recToken string) error {
 	ctx := context.Background()
 	_, _, err := e.client.TransactionalEmailsApi.SendTransacEmail(ctx, email)
 	if err != nil {
-		logger.Error("Cannot send email", "error", err)
+		slog.Error("Cannot send email", "error", err)
 	}
 
 	return err

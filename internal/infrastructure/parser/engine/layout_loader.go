@@ -3,11 +3,10 @@ package engine
 import (
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
-
-	log "github.com/elias-gill/poliplanner2/logger"
 )
 
 type Layout struct {
@@ -44,7 +43,7 @@ func (l *JsonLayoutLoader) LoadJsonLayouts() ([]Layout, error) {
 	for _, file := range files {
 		layout, err := l.loadSingleLayout(file)
 		if err != nil {
-			log.Warn("Skipping invalid layout file", "file", filepath.Base(file), "error", err)
+			slog.Warn("Skipping invalid layout file", "file", filepath.Base(file), "error", err)
 			continue
 		}
 		layouts = append(layouts, *layout)

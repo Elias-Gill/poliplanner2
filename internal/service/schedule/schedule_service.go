@@ -12,7 +12,7 @@ import (
 
 	schedRepository "github.com/elias-gill/poliplanner2/internal/repository/schedule"
 	academicSrv "github.com/elias-gill/poliplanner2/internal/service/academic"
-	"github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 
 	"github.com/elias-gill/poliplanner2/internal/repository"
 )
@@ -46,27 +46,27 @@ func New(
 
 // ListUserSchedules returns all schedules for a user
 func (s ScheduleService) ListUserSchedules(ctx context.Context, userID user.UserID) ([]schedule.ScheduleSummaryView, error) {
-	logger.Debug("ListUserSchedules called", "userID", userID)
+	slog.Debug("ListUserSchedules called", "userID", userID)
 	sched, err := s.scheduleRepository.ListByUserID(ctx, userID)
 	if err != nil {
-		logger.Debug("cannot list user schedules", "userID", userID, "error", err)
+		slog.Debug("cannot list user schedules", "userID", userID, "error", err)
 		return nil, err
 	}
-	logger.Debug("ListUserSchedules successful", "userID", userID, "count", len(sched))
+	slog.Debug("ListUserSchedules successful", "userID", userID, "count", len(sched))
 	return sched, nil
 }
 
 // ListUserSchedules returns the details for the dashboard view of a given schedule
 func (s ScheduleService) GetScheduleOverview(ctx context.Context, userID user.UserID, scheduleID schedule.ScheduleID) (*schedule.StudentScheduleView, error) {
-	logger.Debug("GetSchedule called", "userID", userID, "scheduleID", scheduleID)
+	slog.Debug("GetSchedule called", "userID", userID, "scheduleID", scheduleID)
 	sche, err := s.scheduleRepository.GetByID(ctx, scheduleID)
 	if err != nil {
-		logger.Debug("cannot get schedule details", "scheduleID", scheduleID, "error", err)
+		slog.Debug("cannot get schedule details", "scheduleID", scheduleID, "error", err)
 		return nil, ErrNotFound
 	}
 
 	if sche.Owner != userID {
-		logger.Debug("permission denied for schedule", "scheduleID", scheduleID, "userID", userID)
+		slog.Debug("permission denied for schedule", "scheduleID", scheduleID, "userID", userID)
 		return nil, ErrPermissionDenied
 	}
 
@@ -88,19 +88,19 @@ func (s ScheduleService) GetScheduleOverview(ctx context.Context, userID user.Us
 		Info:   s.buildCoursesInfo(courses),
 	}
 
-	logger.Debug("GetSchedule successful", "scheduleID", scheduleID, "userID", userID)
+	slog.Debug("GetSchedule successful", "scheduleID", scheduleID, "userID", userID)
 	return view, nil
 }
 
 // Save persists a schedule and returns its ID
 func (s *ScheduleService) CreateSchedule(ctx context.Context, userID user.UserID, title string, courseIDs []academic.CourseID) (schedule.ScheduleID, error) {
-	logger.Debug("CreateSchedule called", "title", title, "owner", userID)
+	slog.Debug("CreateSchedule called", "title", title, "owner", userID)
 
 	uID := user.UserID(userID)
 
 	available, err := s.TitleIsAvailable(ctx, user.UserID(userID), title)
 	if err != nil {
-		logger.Error("cannot check title existence", "error", err)
+		slog.Error("cannot check title existence", "error", err)
 		return -1, err
 	}
 	if !available {
@@ -109,7 +109,7 @@ func (s *ScheduleService) CreateSchedule(ctx context.Context, userID user.UserID
 
 	sche, err := schedule.NewSchedule(uID, title, courseIDs)
 	if err != nil {
-		logger.Error("cannot create schedule entity", "error", err)
+		slog.Error("cannot create schedule entity", "error", err)
 		return -1, err
 	}
 
@@ -121,7 +121,7 @@ func (s *ScheduleService) CreateSchedule(ctx context.Context, userID user.UserID
 		return err
 	})
 	if txErr != nil {
-		logger.Error("cannot save schedule", "error", txErr)
+		slog.Error("cannot save schedule", "error", txErr)
 		return -1, txErr
 	}
 
@@ -129,15 +129,15 @@ func (s *ScheduleService) CreateSchedule(ctx context.Context, userID user.UserID
 }
 
 func (s ScheduleService) Delete(ctx context.Context, userID user.UserID, scheduleID schedule.ScheduleID) error {
-	logger.Debug("Delete schedule called", "userID", userID, "scheduleID", scheduleID)
+	slog.Debug("Delete schedule called", "userID", userID, "scheduleID", scheduleID)
 	sche, err := s.scheduleRepository.GetByID(ctx, scheduleID)
 	if err != nil {
-		logger.Debug("cannot get schedule details for deletion", "scheduleID", scheduleID, "error", err)
+		slog.Debug("cannot get schedule details for deletion", "scheduleID", scheduleID, "error", err)
 		return err
 	}
 
 	if sche.Owner != userID {
-		logger.Debug("permission denied for schedule", "scheduleID", scheduleID, "userID", userID)
+		slog.Debug("permission denied for schedule", "scheduleID", scheduleID, "userID", userID)
 		return ErrPermissionDenied
 	}
 
@@ -146,27 +146,27 @@ func (s ScheduleService) Delete(ctx context.Context, userID user.UserID, schedul
 		return err
 	}
 
-	logger.Debug("Schedule deletion successful", "scheduleID", scheduleID, "userID", userID)
+	slog.Debug("Schedule deletion successful", "scheduleID", scheduleID, "userID", userID)
 	return nil
 }
 
 // TitleIsAvailable checks if the user has a schedule with the same title
 func (s ScheduleService) TitleIsAvailable(ctx context.Context, userID user.UserID, title string) (bool, error) {
-	logger.Debug("TitleIsAvailable called", "userID", userID, "title", title)
+	slog.Debug("TitleIsAvailable called", "userID", userID, "title", title)
 	list, err := s.ListUserSchedules(ctx, userID)
 	if err != nil {
-		logger.Error("cannot check title existence", "userID", userID, "title", title, "error", err)
+		slog.Error("cannot check title existence", "userID", userID, "title", title, "error", err)
 		return false, err
 	}
 
 	for _, entry := range list {
 		if entry.Title == title {
-			logger.Debug("title already exists", "userID", userID, "title", title)
+			slog.Debug("title already exists", "userID", userID, "title", title)
 			return false, nil
 		}
 	}
 
-	logger.Debug("title available", "userID", userID, "title", title)
+	slog.Debug("title available", "userID", userID, "title", title)
 	return true, nil
 }
 

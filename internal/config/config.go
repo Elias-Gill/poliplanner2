@@ -11,8 +11,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/elias-gill/poliplanner2/logger"
 )
 
 const (
@@ -74,19 +72,11 @@ type ExcelConfig struct {
 }
 
 type LoggingConfig struct {
-	Verbose bool
-	// Level is the minimum level to emit.
-	Level slog.Level
-	// Dir is the directory where the active log file and its rotated backups
-	// are written. Empty disables file output. It is created on demand.
-	Dir string
-	// MaxSizeBytes rotates the log file once it would grow past this size.
-	MaxSizeBytes int64
-	// RotateAfter rotates the log file once it is older than this duration and
-	// bounds how long rotated files are kept.
-	RotateAfter time.Duration
-	// Format is the handler format, either "text" or "json".
-	Format string
+	Level      slog.Level
+	File       string
+	MaxMB      int
+	MaxAgeDays int
+	MaxBackups int
 }
 
 type SecurityConfig struct {
@@ -211,17 +201,8 @@ func load() (*Config, error) {
 	// Secure http on production. Unsecure for dev to avoid local network problems
 	secureHTTPDefault := env == EnvProd
 
-	// Verbose logs disabled on production
-	verboseLogsDefault := env == EnvDev
-	verbose := l.bool("VERBOSE_LOGS", verboseLogsDefault)
-
-	// File logging is meant for production deployments; it stays disabled in
-	// development unless LOG_TO_FILE is explicitly set.
-	logToFile := l.bool("LOG_TO_FILE", env == EnvProd)
-	logDir := ""
-	if logToFile {
-		logDir = l.path(baseDir, "LOG_DIR", "logs")
-	}
+	// File logging stays disabled unless LOG_FILE is explicitly set
+	logFile := l.path(baseDir, "LOG_FILE", "logs")
 
 	logFormat := strings.ToLower(strings.TrimSpace(l.string("LOG_FORMAT", "text")))
 	if logFormat != "text" && logFormat != "json" {
@@ -259,12 +240,11 @@ func load() (*Config, error) {
 		},
 
 		Logging: LoggingConfig{
-			Verbose:      verbose,
-			Level:        l.logLevel("LOG_LEVEL", verbose),
-			Dir:          logDir,
-			MaxSizeBytes: int64(l.integer("LOG_MAX_SIZE_MB", 10)) * 1024 * 1024,
-			RotateAfter:  l.duration("LOG_ROTATE_INTERVAL", 15*24*time.Hour),
-			Format:       logFormat,
+			Level:      l.logLevel("LOG_LEVEL"),
+			File:       logFile,
+			MaxMB:      l.integer("LOG_MAX_SIZE_MB", 4),
+			MaxAgeDays: l.integer("LOG_MAX_AGE_DAYS", 7),
+			MaxBackups: l.integer("LOG_MAX_BACKUPS", 7),
 		},
 
 		Security: SecurityConfig{
@@ -395,12 +375,9 @@ func (l *loader) integer(key string, defaultValue int) int {
 
 // logLevel parses a textual log level. When unset it falls back to debug for a
 // verbose default and info otherwise.
-func (l *loader) logLevel(key string, verboseDefault bool) slog.Level {
+func (l *loader) logLevel(key string) slog.Level {
 	raw := strings.ToLower(strings.TrimSpace(os.Getenv(key)))
 	if raw == "" {
-		if verboseDefault {
-			return slog.LevelDebug
-		}
 		return slog.LevelInfo
 	}
 
@@ -507,6 +484,6 @@ func loadDotenv(path string) {
 
 	// Check for scanner errors after loop finishes
 	if err := scanner.Err(); err != nil {
-		logger.Warn("Error reading .env file", "error", err.Error())
+		slog.Warn("Error reading .env file", "error", err.Error())
 	}
 }

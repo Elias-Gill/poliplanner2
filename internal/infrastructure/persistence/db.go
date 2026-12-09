@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	log "github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database/sqlite3"
@@ -17,35 +17,35 @@ type DbConnection struct {
 }
 
 func ConnectDB(dbURL string) (*DbConnection, error) {
-	log.Info("Initializing database connection", "url", dbURL)
+	slog.Info("Initializing database connection", "url", dbURL)
 
 	// Open database file connection
 	db, err := sql.Open("sqlite3", dbURL)
 	if err != nil {
 		return nil, fmt.Errorf("error opening db: %w", err)
 	}
-	log.Debug("Database connection established successfully")
+	slog.Debug("Database connection established successfully")
 
-	log.Debug("Configuring WAL mode for SQLite")
+	slog.Debug("Configuring WAL mode for SQLite")
 	if _, err := db.Exec("PRAGMA journal_mode=WAL;"); err != nil {
 		return nil, fmt.Errorf("enable WAL: %v", err)
 	}
-	log.Debug("WAL mode enabled successfully")
+	slog.Debug("WAL mode enabled successfully")
 
-	log.Debug("Enabling foreign keys support for SQLite")
+	slog.Debug("Enabling foreign keys support for SQLite")
 	if _, err := db.Exec("PRAGMA foreign_keys=ON;"); err != nil {
 		return nil, fmt.Errorf("enable foreign keys: %v", err)
 	}
-	log.Debug("Foreign keys enabled successfully")
+	slog.Debug("Foreign keys enabled successfully")
 
 	return &DbConnection{db: db}, err
 }
 
 func RunMigrations(dbURL, migrationsDir string) error {
 	databaseURL := "sqlite3://file:" + dbURL + "?cache=shared&mode=rwc"
-	log.Debug("Running database migrations", "migrations_dir", migrationsDir)
+	slog.Debug("Running database migrations", "migrations_dir", migrationsDir)
 
-	log.Debug("Creating migration instance", "source", "file://"+migrationsDir)
+	slog.Debug("Creating migration instance", "source", "file://"+migrationsDir)
 
 	m, err := migrate.New("file://"+migrationsDir, databaseURL)
 	if err != nil {
@@ -71,10 +71,10 @@ func RunMigrations(dbURL, migrationsDir string) error {
 	// Log all applied migrations step by step
 	if newVersion > prevVersion {
 		for v := prevVersion + 1; v <= newVersion; v++ {
-			log.Info("Applied migration", "version", v)
+			slog.Info("Applied migration", "version", v)
 		}
 	} else {
-		log.Info("No migrations applied - database is up to date")
+		slog.Info("No migrations applied - database is up to date")
 	}
 
 	// If Up() returned error, report it now
@@ -92,11 +92,11 @@ func (d *DbConnection) GetConnection() *sql.DB {
 func (d *DbConnection) CloseDB() {
 	if d.db != nil {
 		if err := d.db.Close(); err != nil {
-			log.Error("Error closing database connection", "error", err)
+			slog.Error("Error closing database connection", "error", err)
 		} else {
-			log.Debug("Database connection closed successfully")
+			slog.Debug("Database connection closed successfully")
 		}
 	} else {
-		log.Debug("Database connection was already closed or never initialized")
+		slog.Debug("Database connection was already closed or never initialized")
 	}
 }
