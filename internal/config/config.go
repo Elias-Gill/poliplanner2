@@ -202,7 +202,7 @@ func load() (*Config, error) {
 	secureHTTPDefault := env == EnvProd
 
 	// File logging stays disabled unless LOG_FILE is explicitly set
-	logFile := l.path(baseDir, "LOG_FILE", "logs")
+	logFile := l.path(baseDir, "LOG_FILE", "")
 
 	logFormat := strings.ToLower(strings.TrimSpace(l.string("LOG_FORMAT", "text")))
 	if logFormat != "text" && logFormat != "json" {
@@ -424,6 +424,11 @@ func (l *loader) path(baseDir, envKey, defaultRel string) string {
 			return filepath.Join(baseDir, raw)
 		}
 	}
+
+	if defaultRel == "" {
+		return ""
+	}
+
 	return filepath.Join(baseDir, defaultRel)
 }
 

@@ -40,7 +40,7 @@ func Setup(opts Options) func() error {
 		closeFn = rotate.Close
 	}
 
-	handler := slog.NewJSONHandler(writer, &slog.HandlerOptions{Level: opts.Level})
+	handler := slog.NewTextHandler(writer, &slog.HandlerOptions{Level: opts.Level})
 	slog.SetDefault(slog.New(handler))
 	return closeFn
 }
