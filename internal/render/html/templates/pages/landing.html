@@ -1,14 +1,11 @@
 {{ define "custom_tags" }}
-  <!-- Título y Descripción de la página principal -->
   <title>PoliPlanner — Herramientas académicas para FP-UNA</title>
   <meta
     name="description"
     content="Calculadora de notas, malla curricular, historial de secciones y docentes, planillas oficiales y guías para estudiantes de la FP-UNA. Incluye herramientas de acceso libre y planificación personal." />
 
-  <!-- Canonical -->
   <link rel="canonical" href="https://poliplanner.fly.dev/" />
 
-  <!-- Open Graph -->
   <meta
     property="og:title"
     content="PoliPlanner — Herramientas académicas para FP-UNA" />
@@ -16,9 +13,7 @@
     property="og:description"
     content="Calculadora de notas, malla curricular, historiales académicos y guías para estudiantes de la FP-UNA. Incluye herramientas de acceso libre y planificación personal." />
   <meta property="og:url" content="https://poliplanner.fly.dev/" />
-  <meta property="og:type" content="website" />
 
-  <!-- Schema de tipo WebApplication -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -39,11 +34,10 @@
   </script>
 {{ end }}
 
-<!-- sobreescribimos base para no contar con el resto de partes del layout como el header,
-sidebar, etc -->
+<!-- Sobreescribimos base para no incluir el header, sidebar ni el shell de la app. -->
 {{ define "base" }}
   <!doctype html>
-  <html lang="es" class="h-full scroll-smooth">
+  <html lang="es" class="h-full">
     <head>
       <meta charset="UTF-8" />
       <meta
@@ -53,35 +47,66 @@ sidebar, etc -->
 
       {{ template "fragments/seo_meta" . }}
       {{ template "custom_tags" . }}
-
       {{ template "fragments/head_scripts" . }}
     </head>
     <body
-      class="min-h-full bg-white text-gray-900 dark:bg-black dark:text-zinc-100 antialiased selection:bg-primary-500 selection:text-white">
+      class="flex min-h-full flex-col bg-white text-gray-900 antialiased selection:bg-primary-500 selection:text-white dark:bg-black dark:text-zinc-100">
       {{ template "fragments/versions" . }}
 
-      <div class="fixed right-4 top-4 z-40">
-        {{ template "fragments/theme-toggle" "theme-toggle-landing" }}
-      </div>
+      <header>
+        <div
+          class="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-0 sm:gap-y-2 px-5 py-3">
+          <a
+            href="/"
+            class="order-1 flex shrink-0 items-center gap-2">
+            <img
+              src="/static/favicon.ico"
+              alt=""
+              class="h-6 w-6 object-contain" />
+            <span class="text-sm font-bold tracking-tight">PoliPlanner</span>
+          </a>
 
-      <div>
-        <main>
-          {{ template "content" . }}
-        </main>
-
-        <footer
-          class="bg-primary-900 py-5 text-primary-100/70 dark:bg-black sm:py-6">
-          <div class="mx-auto w-full max-w-5xl px-5">
-            <p class="m-1 max-w-5xl text-xs leading-relaxed">
-              <strong>PoliPlanner</strong> es un proyecto independiente, desarrollado por y para
-              estudiantes. No estamos afiliados, asociados ni respaldados por la
-              Universidad Nacional de Asunción, la Facultad Politécnica, centros
-              de estudiantes ni ninguna otra autoridad u organización de la
-              institución.
-            </p>
+          <div class="order-2 ml-auto shrink-0 md:order-3">
+            {{ template "fragments/theme-toggle" "theme-toggle-landing" }}
           </div>
-        </footer>
-      </div>
+
+          <nav
+            class="order-3 flex w-full items-center gap-x-5 text-sm md:order-2 md:w-auto md:flex-1 md:justify-end">
+            <a
+              href="/dashboard"
+              class="py-1 text-gray-600 transition-colors hover:text-primary-600 hover:underline dark:text-zinc-400 dark:hover:text-primary-400">
+              Dashboard
+            </a>
+            <a
+              href="/guides"
+              class="py-1 text-gray-600 transition-colors hover:text-primary-600 hover:underline dark:text-zinc-400 dark:hover:text-primary-400">
+              Guías
+            </a>
+            <a
+              href="/tools"
+              class="py-1 text-gray-600 transition-colors hover:text-primary-600 hover:underline dark:text-zinc-400 dark:hover:text-primary-400">
+              Herramientas
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="flex-1">
+        {{ template "content" . }}
+      </main>
+
+      <footer class="bg-primary-900 text-primary-100/70 dark:bg-black">
+        <div
+          class="mx-auto w-full max-w-5xl px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <p class="max-w-3xl text-xs leading-relaxed">
+            <strong>PoliPlanner</strong> es un proyecto
+            independiente, desarrollado por y para estudiantes. No estamos
+            afiliados, asociados ni respaldados por la Universidad Nacional de
+            Asunción, la Facultad Politécnica, centros de estudiantes ni ninguna
+            otra autoridad u organización de la institución.
+          </p>
+        </div>
+      </footer>
 
       {{ template "fragments/body_scripts" . }}
     </body>
@@ -89,253 +114,235 @@ sidebar, etc -->
 {{ end }}
 
 {{ define "content" }}
-  <!-- Hero -->
-  <section
-    class="relative flex min-h-dvh flex-col overflow-hidden bg-white text-gray-900 before:pointer-events-none before:absolute before:inset-0 before:content-[''] before:bg-[linear-gradient(to_right,rgba(15,23,42,0.14)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.14)_1px,transparent_1px)] before:[background-size:56px_56px] before:[mask-image:linear-gradient(to_right,#000_0%,rgba(0,0,0,0.05)_12%,rgba(0,0,0,0.05)_88%,#000_100%),linear-gradient(to_bottom,#000_0%,rgba(0,0,0,0.05)_12%,rgba(0,0,0,0.05)_88%,#000_100%)] dark:bg-black dark:text-zinc-100 dark:before:bg-[linear-gradient(to_right,rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.12)_1px,transparent_1px)]">
-    <div class="relative z-10 flex flex-1 flex-col justify-center pt-10 pb-10 sm:pt-12 sm:pb-12">
-      <div class="mx-auto w-full max-w-5xl px-5">
-        <div class="mx-auto max-w-3xl text-center">
-          <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">
-                    Por y para alumnos de la FP-UNA
-          </h1>
-          <p class="mx-auto mt-5 max-w-xl text-md leading-relaxed text-gray-500 dark:text-zinc-400">
-            PoliPlanner reúne herramientas para estudiantes de la FP-UNA, todas de acceso libre
-            y gratuito.
-          </p>
-        </div>
+  <section class="overflow-hidden px-4 md:px-0 pt-8 md:pt-16 md:pb-20">
+    <div class="mx-auto w-full max-w-5xl px-5">
+      <div class="mx-auto max-w-3xl text-center">
+        <h1 class="text-3xl font-extrabold tracking-tight md:text-5xl md:leading-14">
+          Por alumnos y para alumnos de la FP-UNA
+        </h1>
+        <p
+          class="hidden md:block mx-auto mt-4 max-w-xl text-base leading-relaxed text-pretty text-gray-500 dark:text-zinc-400">
+          PoliPlanner reúne varias herramientas para la vida académica, todas de
+          acceso libre y gratuito.
+        </p>
+      </div>
 
-        <div class="mx-auto mt-12 mb-8 max-w-xl">
-          <!-- Galería (desktop): composición en proporción áurea -->
+      <div class="mx-auto mt-10 max-w-xl">
+        <!-- Galería (desktop): composición en proporción áurea -->
+        <div class="hidden gap-2 md:grid md:grid-cols-[1.618fr_1fr]">
           <div
-            class="hidden sm:grid sm:grid-cols-[1.618fr_1fr] sm:gap-2">
-            <div
-              class="relative aspect-[1.618/1] overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
-              <img
-                src="/static/images/hero_landing_1.png"
-                alt="Vista de los horarios en PoliPlanner"
-                class="absolute inset-0 h-full w-full object-cover object-top opacity-80" />
-            </div>
-            <div class="grid grid-rows-2 gap-2">
-              <div
-                class="relative overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
-                <img
-                  src="/static/images/hero_landing_2.png"
-                  alt="Vista del panel de materias en PoliPlanner"
-                  class="absolute inset-0 h-full w-full object-cover object-top opacity-80" />
-              </div>
-              <div
-                class="relative overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
-                <img
-                  src="/static/images/hero_landing_3.png"
-                  alt="Vista de la agenda en PoliPlanner"
-                  class="absolute inset-0 h-full w-full object-cover object-top opacity-80" />
-              </div>
-            </div>
+            class="relative aspect-[1.618/1] overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
+            <img
+              src="/static/images/hero_landing_1.png"
+              alt="Vista de los horarios en PoliPlanner"
+              class="absolute inset-0 h-full w-full object-cover object-top opacity-90" />
           </div>
-
-          <!-- Galería (mobile): carrusel -->
-          <div
-            class="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:hidden">
+          <div class="grid grid-rows-2 gap-2">
             <div
-              class="relative aspect-[1.618/1] w-[85%] shrink-0 snap-center overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
-              <img
-                src="/static/images/hero_landing_1.png"
-                alt="Vista de los horarios en PoliPlanner"
-                class="absolute inset-0 h-full w-full object-cover object-top opacity-60" />
-            </div>
-            <div
-              class="relative aspect-[1.618/1] w-[85%] shrink-0 snap-center overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
+              class="relative overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
               <img
                 src="/static/images/hero_landing_2.png"
                 alt="Vista del panel de materias en PoliPlanner"
-                class="absolute inset-0 h-full w-full object-cover object-top opacity-60" />
+                class="absolute inset-0 h-full w-full object-cover object-top opacity-90" />
             </div>
             <div
-              class="relative aspect-[1.618/1] w-[85%] shrink-0 snap-center overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
+              class="relative overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
               <img
                 src="/static/images/hero_landing_3.png"
                 alt="Vista de la agenda en PoliPlanner"
-                class="absolute inset-0 h-full w-full object-cover object-top opacity-60" />
+                class="absolute inset-0 h-full w-full object-cover object-top opacity-90" />
             </div>
           </div>
+        </div>
 
-          <!-- Planificación personal: card principal -->
+        <!-- Galería (mobile): carrusel -->
+        <div
+          class="-mx-5 flex snap-x scrollbar-none snap-mandatory gap-3 overflow-x-auto px-5 pb-3 md:hidden">
           <div
-            class="mt-4 flex flex-col gap-3 rounded-sm">
-            <span class="min-w-0 flex-1">
-              <span class="block text-base font-bold tracking-tight text-gray-900 dark:text-zinc-100">
-                Planificación personal
-              </span>
-              <span class="mt-0.5 block text-xs leading-relaxed text-gray-500 sm:text-sm dark:text-zinc-400">
-                Creá una cuenta para cargar tus materias, guardar horarios y
-                consultar exámenes, secciones y laboratorios.
-              </span>
-            </span>
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <a
-                href="/signup"
-                class="inline-flex items-center gap-1 rounded-sm bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-primary-700 dark:hover:bg-primary-500">
-                Crear cuenta
-              </a>
-              <a
-                href="/login"
-                class="inline-flex items-center justify-center rounded-sm border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
-                Ingresar
-              </a>
-            </div>
+            class="relative aspect-[1.618/1] w-[65%] shrink-0 snap-center overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
+            <img
+              src="/static/images/hero_landing_1.png"
+              alt="Vista de los horarios en PoliPlanner"
+              class="absolute inset-0 h-full w-full object-cover object-top opacity-90" />
+          </div>
+          <div
+            class="relative aspect-[1.618/1] w-[65%] shrink-0 snap-center overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
+            <img
+              src="/static/images/hero_landing_2.png"
+              alt="Vista del panel de materias en PoliPlanner"
+              class="absolute inset-0 h-full w-full object-cover object-top opacity-90" />
+          </div>
+          <div
+            class="relative aspect-[1.618/1] w-[65%] shrink-0 snap-center overflow-hidden rounded-sm border border-gray-200 dark:border-zinc-800">
+            <img
+              src="/static/images/hero_landing_3.png"
+              alt="Vista de la agenda en PoliPlanner"
+              class="absolute inset-0 h-full w-full object-cover object-top opacity-90" />
           </div>
         </div>
 
         <div
-          id="herramientas"
-          class="mx-auto mt-24 max-w-4xl scroll-mt-[4.5rem] space-y-3">
-          <h2 class="text-md font-bold">
-            De acceso libre
-          </h2>
-          <!-- Cards pequeñas -->
-          <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          class="mt-0 md:mt4 flex flex-col gap-3 p-2 md:flex-row md:items-center md:justify-between">
+          <div class="min-w-0">
+            <p class="text-base font-bold tracking-tight">Planificación personal</p>
+            <p class="mt-1 text-sm leading-relaxed text-gray-500 dark:text-zinc-400">
+              Creá una cuenta para poder crear horarios, administrar tu agenda y ver el
+              calendario.
+            </p>
+          </div>
+          <div class="flex shrink-0 gap-2">
             <a
-              href="/tools/calculator"
-              class="group flex items-center gap-2.5 rounded-sm border border-gray-200 bg-white p-2 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
-              <span
-                class="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
-                <svg
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M9 7h6m-6 4h.01M9 15h.01M13 11h2M13 15h2M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" />
-                </svg>
-              </span>
-              <span class="min-w-0 flex-1 text-sm font-semibold text-gray-900 dark:text-zinc-100">
-                Calculadora
-              </span>
-              <svg
-                class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-[2px] group-hover:text-primary-500 dark:text-zinc-600"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M9 5l7 7-7 7" />
-              </svg>
+              href="/signup"
+              class="inline-flex flex-1 items-center justify-center rounded-sm bg-primary-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700 md:flex-none dark:hover:bg-primary-500">
+              Crear cuenta
             </a>
-
             <a
-              href="/tools/interactive_graph"
-              class="group flex items-center gap-2.5 rounded-sm border border-gray-200 bg-white p-2 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
-              <span
-                class="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
-                <svg
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M4 6h4v4H4V6zm12 0h4v4h-4V6zM10 14h4v4h-4v-4zM8 8h8M6 10v2a2 2 0 002 2h1M18 10v2a2 2 0 01-2 2h-1" />
-                </svg>
-              </span>
-              <span class="min-w-0 flex-1 text-sm font-semibold text-gray-900 dark:text-zinc-100">
-                Malla curricular
-              </span>
-              <svg
-                class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-[2px] group-hover:text-primary-500 dark:text-zinc-600"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M9 5l7 7-7 7" />
-              </svg>
-            </a>
-
-            <a
-              href="/tools/course-offering-history"
-              class="group flex items-center gap-2.5 rounded-sm border border-gray-200 bg-white p-2 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
-              <span
-                class="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
-                <svg
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </span>
-              <span class="min-w-0 flex-1 text-sm font-semibold text-gray-900 dark:text-zinc-100">
-                Historial de secciones
-              </span>
-              <svg
-                class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-[2px] group-hover:text-primary-500 dark:text-zinc-600"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M9 5l7 7-7 7" />
-              </svg>
-            </a>
-
-            <a
-              href="/guides"
-              class="group flex items-center gap-2.5 rounded-sm border border-gray-200 bg-white p-2 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
-              <span
-                class="grid h-8 w-8 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
-                <svg
-                  width="18"
-                  height="18"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  viewBox="0 0 24 24">
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.247m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.247" />
-                </svg>
-              </span>
-              <span class="min-w-0 flex-1 text-sm font-semibold text-gray-900 dark:text-zinc-100">
-                Guías académicas
-              </span>
-              <svg
-                class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-[2px] group-hover:text-primary-500 dark:text-zinc-600"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M9 5l7 7-7 7" />
-              </svg>
+              href="/login"
+              class="inline-flex flex-1 items-center justify-center rounded-sm border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 md:flex-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+              Ingresar
             </a>
           </div>
         </div>
+      </div>
 
-        <div class="mt-6 text-center">
+      <div class="mx-auto mt-8 md:mt-16 max-w-4xl md:mt-20">
+        <h2 class="text-base font-bold">De acceso libre</h2>
+        <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+          <a
+            href="/tools/calculator"
+            class="group flex items-center gap-3 rounded-sm border border-gray-200 bg-white p-3 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
+            <span
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
+              <svg
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M9 7h6m-6 4h.01M9 15h.01M13 11h2M13 15h2M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z" />
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1 text-sm font-semibold">Calculadora</span>
+            <svg
+              class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-primary-500 dark:text-zinc-600"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+
+          <a
+            href="/tools/interactive_graph"
+            class="group flex items-center gap-3 rounded-sm border border-gray-200 bg-white p-3 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
+            <span
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
+              <svg
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M4 6h4v4H4V6zm12 0h4v4h-4V6zM10 14h4v4h-4v-4zM8 8h8M6 10v2a2 2 0 002 2h1M18 10v2a2 2 0 01-2 2h-1" />
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1 text-sm font-semibold">Malla curricular</span>
+            <svg
+              class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-primary-500 dark:text-zinc-600"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+
+          <a
+            href="/tools/course-offering-history"
+            class="group flex items-center gap-3 rounded-sm border border-gray-200 bg-white p-3 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
+            <span
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
+              <svg
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1 text-sm font-semibold">
+              Historial de secciones
+            </span>
+            <svg
+              class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-primary-500 dark:text-zinc-600"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+
+          <a
+            href="/guides"
+            class="group flex items-center gap-3 rounded-sm border border-gray-200 bg-white p-3 transition-colors hover:border-gray-300 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-600">
+            <span
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-sm bg-primary-50 text-primary-700 dark:bg-primary-600/20 dark:text-primary-300">
+              <svg
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                viewBox="0 0 24 24">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.247m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.247" />
+              </svg>
+            </span>
+            <span class="min-w-0 flex-1 text-sm font-semibold">Guías académicas</span>
+            <svg
+              class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-primary-500 dark:text-zinc-600"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5l7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="mt-6 text-center md:mt-8">
           <a
             href="/tools"
-            class="inline-flex text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
+            class="inline-flex px-2 py-2 text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
             Ver todas las herramientas
           </a>
         </div>
@@ -343,4 +350,28 @@ sidebar, etc -->
     </div>
   </section>
 
+  <section>
+    <div class="mx-auto w-full max-w-5xl px-5 py-16 md:py-24">
+        <h2 class="text-2xl font-extrabold tracking-tight md:text-3xl">
+          ¿Por qué nació PoliPlanner?
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-gray-500 dark:text-zinc-400">
+          PoliPlanner nació de una necesidad concreta: tener en un solo lugar la
+          información académica que los estudiantes de la Facultad Politécnica
+          necesitan para organizar su vida universitaria. Consultar horarios,
+          secciones, docentes y exámenes podía implicar recorrer distintas
+          planillas y documentos, muchas veces sin una forma práctica de
+          relacionarlos.
+        </p>
+        <p class="mt-4 text-base leading-relaxed text-gray-500 dark:text-zinc-400">
+          Por eso desarrollamos una plataforma que reúne estas herramientas y
+          facilita el acceso a la información académica. PoliPlanner permite
+          consultar horarios y exámenes, revisar el historial de secciones y
+          docentes, explorar la malla curricular y utilizar otras herramientas
+          útiles para la planificación académica. El objetivo es simplificar
+          esas consultas y ayudar a los estudiantes a tomar decisiones mejor
+          informadas durante su carrera.
+        </p>
+    </div>
+  </section>
 {{ end }}
