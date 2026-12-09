@@ -50,7 +50,10 @@
       {{ template "fragments/head_scripts" . }}
     </head>
     <body
-      class="flex min-h-full flex-col bg-white text-gray-900 antialiased selection:bg-primary-500 selection:text-white dark:bg-black dark:text-zinc-100">
+      class="relative isolate flex min-h-full flex-col bg-white text-gray-900 antialiased selection:bg-primary-500 selection:text-white dark:bg-black dark:text-zinc-100">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_0_0,transparent_3px,rgba(15,23,42,0.22)_3px,rgba(15,23,42,0.22)_4px,transparent_4px),linear-gradient(to_right,rgba(15,23,42,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.05)_1px,transparent_1px)] [background-size:120px_120px] md:[background-size:192px_192px] dark:bg-[radial-gradient(circle_at_0_0,transparent_3px,rgba(255,255,255,0.2)_3px,rgba(255,255,255,0.2)_4px,transparent_4px),linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)]"></div>
       {{ template "fragments/versions" . }}
 
       <header>
