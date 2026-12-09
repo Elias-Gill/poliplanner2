@@ -12,8 +12,8 @@ import (
 	render "github.com/elias-gill/poliplanner2/internal/render/html"
 	academicSrv "github.com/elias-gill/poliplanner2/internal/service/academic"
 	excelSrv "github.com/elias-gill/poliplanner2/internal/service/excel"
-	"github.com/elias-gill/poliplanner2/logger"
 	"github.com/go-chi/chi/v5"
+	"log/slog"
 )
 
 // excelVersionsLimit caps how many versions are listed per source type.
@@ -75,21 +75,21 @@ func (h *Handler) Routes() chi.Router {
 func (h *Handler) index(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
 	if err := h.tmpl.RenderPage(w, "tools/index.html", nil); err != nil {
-		logger.Error("Cannot render index tools template", "error", err)
+		slog.Error("Cannot render index tools template", "error", err)
 	}
 }
 
 func (h *Handler) calculator(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
 	if err := h.tmpl.RenderPage(w, "tools/calculator.html", nil); err != nil {
-		logger.Error("Cannot render calculator template", "error", err)
+		slog.Error("Cannot render calculator template", "error", err)
 	}
 }
 
 func (h *Handler) interactiveGraph(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
 	if err := h.tmpl.RenderPage(w, "tools/interactive_graph.html", nil); err != nil {
-		logger.Error("Cannot render interactive_graph template", "error", err)
+		slog.Error("Cannot render interactive_graph template", "error", err)
 	}
 }
 
@@ -98,14 +98,14 @@ func (h *Handler) excelList(w http.ResponseWriter, r *http.Request) {
 
 	versions, err := h.excelService.ListVersions(r.Context(), kind, excelVersionsLimit)
 	if err != nil {
-		logger.Error("Error listing excel versions", "error", err)
+		slog.Error("Error listing excel versions", "error", err)
 		http.Error(w, "No se pudieron obtener las versiones de Excel", http.StatusInternalServerError)
 		return
 	}
 
 	state, err := h.syncService.GetSyncState(r.Context(), kind)
 	if err != nil {
-		logger.Error("Error getting excel sync state", "error", err)
+		slog.Error("Error getting excel sync state", "error", err)
 		http.Error(w, "No se pudo obtener el ultimo auto sync de versiones excel", http.StatusInternalServerError)
 		return
 	}
@@ -118,7 +118,7 @@ func (h *Handler) excelList(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html")
 	if err := h.tmpl.RenderPage(w, "tools/excel_list.html", data); err != nil {
-		logger.Error("Cannot render excel_list template", "error", err)
+		slog.Error("Cannot render excel_list template", "error", err)
 	}
 }
 
@@ -135,7 +135,7 @@ func (h *Handler) courseOfferingHistory(w http.ResponseWriter, r *http.Request) 
 
 	careers, err := h.careerService.ListCareers(ctx)
 	if err != nil {
-		logger.Error("cannot list careers for history page", "error", err)
+		slog.Error("cannot list careers for history page", "error", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -146,7 +146,7 @@ func (h *Handler) courseOfferingHistory(w http.ResponseWriter, r *http.Request) 
 
 	w.Header().Set("Content-Type", "text/html")
 	if err := h.tmpl.RenderPage(w, "tools/course_offering_history.html", data); err != nil {
-		logger.Error("Cannot render course_offering_history template", "error", err)
+		slog.Error("Cannot render course_offering_history template", "error", err)
 	}
 }
 
@@ -160,7 +160,7 @@ func (h *Handler) listSubjects(w http.ResponseWriter, r *http.Request) {
 
 	curriculum, err := h.curriculumService.GetCurriculum(r.Context(), academicModel.CareerID(careerID))
 	if err != nil {
-		logger.Error("cannot retrieve curriculum subjects", "error", err)
+		slog.Error("cannot retrieve curriculum subjects", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -170,7 +170,7 @@ func (h *Handler) listSubjects(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.tmpl.RenderPartial(w, "tools/course_offering_history.html", "subjects_select", data); err != nil {
-		logger.Error("cannot render subjects select partial", "error", err)
+		slog.Error("cannot render subjects select partial", "error", err)
 	}
 }
 
@@ -184,7 +184,7 @@ func (h *Handler) getTimeline(w http.ResponseWriter, r *http.Request) {
 
 	history, err := h.courseService.GetHistoricOfferings(r.Context(), academicModel.CurriculumID(curriculumID))
 	if err != nil {
-		logger.Error("cannot retrieve subject history", "error", err)
+		slog.Error("cannot retrieve subject history", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -194,7 +194,7 @@ func (h *Handler) getTimeline(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.tmpl.RenderPartial(w, "tools/course_offering_history.html", "timeline", data); err != nil {
-		logger.Error("cannot render timeline partial", "error", err)
+		slog.Error("cannot render timeline partial", "error", err)
 	}
 }
 
@@ -204,7 +204,7 @@ func (h *Handler) teacherHistory(w http.ResponseWriter, r *http.Request) {
 
 	teachers, err := h.teacherService.ListTeachers(ctx)
 	if err != nil {
-		logger.Error("cannot list teachers for history page", "error", err)
+		slog.Error("cannot list teachers for history page", "error", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
@@ -215,7 +215,7 @@ func (h *Handler) teacherHistory(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html")
 	if err := h.tmpl.RenderPage(w, "tools/teacher_history.html", data); err != nil {
-		logger.Error("Cannot render teacher_history template", "error", err)
+		slog.Error("Cannot render teacher_history template", "error", err)
 	}
 }
 
@@ -229,7 +229,7 @@ func (h *Handler) getTeacherTimeline(w http.ResponseWriter, r *http.Request) {
 
 	view, err := h.teacherService.GetTeacherHistory(r.Context(), academicModel.TeacherID(teacherID))
 	if err != nil {
-		logger.Error("cannot retrieve teacher history", "error", err)
+		slog.Error("cannot retrieve teacher history", "error", err)
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
@@ -243,6 +243,6 @@ func (h *Handler) getTeacherTimeline(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.tmpl.RenderPartial(w, "tools/teacher_history.html", "teacher_timeline", data); err != nil {
-		logger.Error("cannot render teacher timeline partial", "error", err)
+		slog.Error("cannot render teacher timeline partial", "error", err)
 	}
 }

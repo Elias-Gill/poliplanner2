@@ -7,7 +7,7 @@ import (
 
 	txManager "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/tx_manager"
 	"github.com/elias-gill/poliplanner2/internal/model/user"
-	"github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 )
 
 type SqliteUserRepository struct {
@@ -102,11 +102,11 @@ func (s SqliteUserRepository) GetByID(ctx context.Context, userID user.UserID) (
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
 			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
 	if err == sql.ErrNoRows {
-		logger.Debug("UserID not found", "id", userID)
+		slog.Debug("UserID not found", "id", userID)
 		return nil, user.ErrUserNotFound
 	}
 	if err != nil {
-		logger.Warn("Database error searching userID", "userID", userID, "error", err)
+		slog.Warn("Database error searching userID", "userID", userID, "error", err)
 		return nil, err
 	}
 	return u, nil
@@ -123,11 +123,11 @@ func (s SqliteUserRepository) GetByUsername(ctx context.Context, username string
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
 			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
 	if err == sql.ErrNoRows {
-		logger.Debug("User not found", "username", username)
+		slog.Debug("User not found", "username", username)
 		return nil, user.ErrUserNotFound
 	}
 	if err != nil {
-		logger.Warn("Database error searching user", "username", username, "error", err)
+		slog.Warn("Database error searching user", "username", username, "error", err)
 		return nil, err
 	}
 	return u, nil
@@ -144,11 +144,11 @@ func (s SqliteUserRepository) GetByEmail(ctx context.Context, email string) (*us
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
 			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
 	if err == sql.ErrNoRows {
-		logger.Debug("Email not found", "email", email)
+		slog.Debug("Email not found", "email", email)
 		return nil, user.ErrUserNotFound
 	}
 	if err != nil {
-		logger.Warn("Database error searching email", "email", email, "error", err)
+		slog.Warn("Database error searching email", "email", email, "error", err)
 		return nil, err
 	}
 	return u, nil
@@ -165,11 +165,11 @@ func (s SqliteUserRepository) GetByRecoveryToken(ctx context.Context, token stri
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
 			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
 	if err == sql.ErrNoRows {
-		logger.Debug("Token not found", "token", token)
+		slog.Debug("Token not found", "token", token)
 		return nil, user.ErrInvalidToken
 	}
 	if err != nil {
-		logger.Warn("Database error searching token", "token", token, "error", err)
+		slog.Warn("Database error searching token", "token", token, "error", err)
 		return nil, err
 	}
 	return u, nil

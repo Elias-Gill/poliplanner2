@@ -7,6 +7,7 @@ toolchain go1.24.10
 require (
 	github.com/getbrevo/brevo-go v1.1.3
 	github.com/gocolly/colly/v2 v2.2.0
+	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 )
 
 require (

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	log "github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 )
 
 const (
@@ -53,7 +53,7 @@ type GoogleFilesResponse struct {
 // so callers can keep checking `helper == nil` and skip Drive handling.
 func NewGoogleDriveHelper(apiKey string) DriveHelper {
 	if apiKey == "" {
-		log.Warn("Google Drive integration disabled: missing API key")
+		slog.Warn("Google Drive integration disabled: missing API key")
 		return nil
 	}
 
@@ -86,7 +86,7 @@ func (g *GoogleDriveHelper) ListSourcesInURL(ctx context.Context, url string) ([
 		return nil, fmt.Errorf("invalid Google Drive folder URL")
 	}
 
-	log.Info("Scanning Google Drive folder", "folderID", folderID)
+	slog.Info("Scanning Google Drive folder", "folderID", folderID)
 
 	files, err := g.listFilesInFolder(ctx, folderID)
 	if err != nil {
@@ -112,7 +112,7 @@ func (g *GoogleDriveHelper) ListSourcesInURL(ctx context.Context, url string) ([
 		})
 	}
 
-	log.Info(
+	slog.Info(
 		"Google Drive scan completed",
 		"filesFound", len(sources),
 	)
@@ -127,7 +127,7 @@ func (g *GoogleDriveHelper) GetSourceFromSpreadsheetLink(ctx context.Context, li
 		return nil, fmt.Errorf("invalid Google Spreadsheet URL")
 	}
 
-	log.Info(
+	slog.Info(
 		"Fetching spreadsheet metadata",
 		"id", spreadsheetID,
 	)

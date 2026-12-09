@@ -17,7 +17,7 @@ import (
 	excelRepo "github.com/elias-gill/poliplanner2/internal/repository/excel"
 	academicService "github.com/elias-gill/poliplanner2/internal/service/academic"
 	metaServices "github.com/elias-gill/poliplanner2/internal/service/metadata"
-	"github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 )
 
 type ExcelService struct {
@@ -169,7 +169,7 @@ func (e ExcelService) PersistScheduleSource(ctx context.Context, src source.Sche
 func (e ExcelService) parseScheduleSource(ctx context.Context, source source.ScheduleSource) (academicModel.PeriodID, int, error) {
 	meta := source.Metadata()
 
-	logger.Info("Parsing schedule source",
+	slog.Info("Parsing schedule source",
 		"name", meta.Name,
 		"uri", meta.URI,
 		"year", meta.Date.Year(),
@@ -210,7 +210,7 @@ func (e ExcelService) parseScheduleSource(ctx context.Context, source source.Sch
 				break
 			}
 
-			logger.Info("Sheet parsing succesfull", "career", sheet.Career, "subjects", len(sheet.Subjects))
+			slog.Info("Sheet parsing succesfull", "career", sheet.Career, "subjects", len(sheet.Subjects))
 
 			career := buildCareerFromDTO(sheet.Career)
 
@@ -298,7 +298,7 @@ func (e ExcelService) parseScheduleSource(ctx context.Context, source source.Sch
 			sheet.Subjects = nil
 			runtime.GC()
 
-			logger.Info("Persisted succesfully")
+			slog.Info("Persisted succesfully")
 		}
 
 		return nil
@@ -365,7 +365,7 @@ func (e ExcelService) PersistLabSource(ctx context.Context, src source.LabSource
 func (e ExcelService) parseLabSource(ctx context.Context, src source.LabSource) (academicModel.PeriodID, int, error) {
 	meta := src.Metadata()
 
-	logger.Info("Parsing laboratory source",
+	slog.Info("Parsing laboratory source",
 		"name", meta.Name,
 		"uri", meta.URI,
 		"year", meta.Date.Year(),
@@ -407,7 +407,7 @@ func (e ExcelService) parseLabSource(ctx context.Context, src source.LabSource) 
 				break
 			}
 
-			logger.Info("Laboratory sheet parsed", "career", parsed.Career, "labs", len(parsed.Labs))
+			slog.Info("Laboratory sheet parsed", "career", parsed.Career, "labs", len(parsed.Labs))
 
 			career := buildCareerFromDTO(parsed.Career)
 
@@ -427,7 +427,7 @@ func (e ExcelService) parseLabSource(ctx context.Context, src source.LabSource) 
 				// inserted on it, so we have to filter the dtos by period. And fuck the entry
 				// if the period if not setted.
 				if lab.Semester == 0 {
-					logger.Warn("Skipping laboratory with empty semester", "career", career.Name, "laboratory", lab.RawName)
+					slog.Warn("Skipping laboratory with empty semester", "career", career.Name, "laboratory", lab.RawName)
 					continue
 				}
 				if lab.Semester != int(currentSemester) {

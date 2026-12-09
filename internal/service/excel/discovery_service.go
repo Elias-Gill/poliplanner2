@@ -9,7 +9,7 @@ import (
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/scraper"
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/scraper/engine"
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/source"
-	"github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 )
 
 // ======================================
@@ -36,12 +36,12 @@ func (i DiscoveryService) FindLatestScheduleSources(ctx context.Context) (*sched
 
 	sources, err := i.scheduleScraper.Discover(ctx)
 	if err != nil {
-		logger.Error("Web scraper failed to find latest source", "error", err)
+		slog.Error("Web scraper failed to find latest source", "error", err)
 		return nil, fmt.Errorf("error searching for Excel versions: %w", err)
 	}
 
 	if len(sources) == 0 {
-		logger.Warn("No sources found by scraper")
+		slog.Warn("No sources found by scraper")
 		return nil, nil
 	}
 
@@ -51,7 +51,7 @@ func (i DiscoveryService) FindLatestScheduleSources(ctx context.Context) (*sched
 	for _, s := range sources {
 		meta := s.Metadata()
 
-		logger.Info("Discovered schedule source",
+		slog.Info("Discovered schedule source",
 			"name", meta.Name,
 			"uri", meta.URI,
 			"year", meta.Date.Year(),
@@ -64,14 +64,14 @@ func (i DiscoveryService) FindLatestScheduleSources(ctx context.Context) (*sched
 		case newer:
 			// Discard the old sources and append the newest one
 			latestSources = []source.ScheduleSource{s}
-			logger.Info("Source from a newer day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
+			slog.Info("Source from a newer day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
 		case same:
 			latestSources = append(latestSources, s)
-			logger.Info("Source matching latest day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
+			slog.Info("Source matching latest day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
 		}
 	}
 
-	logger.Info("Finished filtering latest sources",
+	slog.Info("Finished filtering latest sources",
 		"total_scraped", len(sources),
 		"latest_count", len(latestSources),
 		"newest_date", tracker.newestDate,
@@ -90,12 +90,12 @@ func (i DiscoveryService) FindLatestLabSources(ctx context.Context) (*labSources
 
 	sources, err := i.labScraper.Discover(ctx)
 	if err != nil {
-		logger.Error("Web scraper failed to find latest laboratory source", "error", err)
+		slog.Error("Web scraper failed to find latest laboratory source", "error", err)
 		return nil, fmt.Errorf("error searching for lab Excel versions: %w", err)
 	}
 
 	if len(sources) == 0 {
-		logger.Warn("No laboratory sources found by scraper")
+		slog.Warn("No laboratory sources found by scraper")
 		return nil, nil
 	}
 
@@ -105,7 +105,7 @@ func (i DiscoveryService) FindLatestLabSources(ctx context.Context) (*labSources
 	for _, s := range sources {
 		meta := s.Metadata()
 
-		logger.Info("Discovered laboratory source",
+		slog.Info("Discovered laboratory source",
 			"name", meta.Name,
 			"uri", meta.URI,
 			"year", meta.Date.Year(),
@@ -117,14 +117,14 @@ func (i DiscoveryService) FindLatestLabSources(ctx context.Context) (*labSources
 		switch {
 		case newer:
 			latestSources = []source.LabSource{s}
-			logger.Info("Laboratory source from a newer day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
+			slog.Info("Laboratory source from a newer day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
 		case same:
 			latestSources = append(latestSources, s)
-			logger.Info("Laboratory source matching latest day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
+			slog.Info("Laboratory source matching latest day found", "name", meta.Name, "uri", meta.URI, "date", meta.Date)
 		}
 	}
 
-	logger.Info("Finished filtering latest laboratory sources",
+	slog.Info("Finished filtering latest laboratory sources",
 		"total_scraped", len(sources),
 		"latest_count", len(latestSources),
 		"newest_date", tracker.newestDate,

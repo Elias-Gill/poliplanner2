@@ -20,8 +20,8 @@ import (
 	excelModel "github.com/elias-gill/poliplanner2/internal/model/excel"
 	render "github.com/elias-gill/poliplanner2/internal/render/html"
 	"github.com/elias-gill/poliplanner2/internal/service/excel"
-	"github.com/elias-gill/poliplanner2/logger"
 	"github.com/go-chi/chi/v5"
+	"log/slog"
 )
 
 const maxUploadSize = 8 << 20 // 8 MiB
@@ -73,7 +73,7 @@ func (h *Handler) Routes() chi.Router {
 func (h *Handler) syncForm(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.tmpl.RenderPage(w, "excel/sync-form.html", nil); err != nil {
-		logger.Error("Cannot render sync-form template", "error", err)
+		slog.Error("Cannot render sync-form template", "error", err)
 	}
 }
 
@@ -96,21 +96,21 @@ func (h *Handler) audit(w http.ResponseWriter, r *http.Request) {
 
 	versions, err := h.excelService.ListVersions(r.Context(), kind, excelAuditVersionLimit)
 	if err != nil {
-		logger.Error("Error listing last excel version", "error", err)
+		slog.Error("Error listing last excel version", "error", err)
 		http.Error(w, "No se pudo obtener las ultimas versiones de Excel", http.StatusInternalServerError)
 		return
 	}
 
 	failures, err := h.excelService.ListFailedAudit(r.Context(), kind, excelAuditErrorLimit)
 	if err != nil {
-		logger.Error("Error listing failed excel audits", "error", err)
+		slog.Error("Error listing failed excel audits", "error", err)
 		http.Error(w, "No se pudieron obtener los errores de parseo", http.StatusInternalServerError)
 		return
 	}
 
 	state, err := h.syncService.GetSyncState(r.Context(), kind)
 	if err != nil {
-		logger.Error("Error getting excel sync state", "error", err)
+		slog.Error("Error getting excel sync state", "error", err)
 		http.Error(w, "No se pudo obtener el ultimo auto sync de versiones excel", http.StatusInternalServerError)
 		return
 	}
@@ -124,7 +124,7 @@ func (h *Handler) audit(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.tmpl.RenderPage(w, "excel/audit.html", data); err != nil {
-		logger.Error("Cannot render excel audit template", "error", err)
+		slog.Error("Cannot render excel audit template", "error", err)
 	}
 }
 
@@ -183,7 +183,7 @@ func (h *Handler) handleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.persistSource(r.Context(), kind, file, hasFile, meta); err != nil {
-		logger.Error("Could not process uploaded excel source", "type", kind, "error", err)
+		slog.Error("Could not process uploaded excel source", "type", kind, "error", err)
 		http.Error(w, "Could not process the file: "+err.Error(), http.StatusBadRequest)
 		return
 	}

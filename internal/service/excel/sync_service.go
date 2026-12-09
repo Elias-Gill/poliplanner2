@@ -11,7 +11,7 @@ import (
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/source"
 	"github.com/elias-gill/poliplanner2/internal/model/excel"
 	excelRepo "github.com/elias-gill/poliplanner2/internal/repository/excel"
-	"github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 )
 
 // autoSyncInterval is how long a source type waits before searching the web
@@ -45,20 +45,20 @@ func (s *SyncService) GetSyncState(ctx context.Context, kind excel.SourceType) (
 // AutoSync searches and syncs each source type whose last search is older than
 // autoSyncInterval.
 func (s *SyncService) AutoSync(ctx context.Context) error {
-	logger.Info("Auto sync check started")
+	slog.Info("Auto sync check started")
 
 	var errs []error
 
 	// Schedules
 	searchSchedules, err := s.shouldSearch(ctx, excel.SourceTypeSchedule)
 	if err != nil {
-		logger.Warn("Failed to retrieve schedule sync state", "error", err)
+		slog.Warn("Failed to retrieve schedule sync state", "error", err)
 		errs = append(errs, ErrCheckLastSync)
 	} else if searchSchedules {
 		// Sync schedules if a new version is available
 		err := s.syncSchedules(ctx)
 		if err != nil {
-			logger.Error("Schedule sources sync failed", "error", err)
+			slog.Error("Schedule sources sync failed", "error", err)
 			errs = append(errs, err)
 		}
 	}
@@ -66,13 +66,13 @@ func (s *SyncService) AutoSync(ctx context.Context) error {
 	// Laboratories
 	searchLabs, err := s.shouldSearch(ctx, excel.SourceTypeLab)
 	if err != nil {
-		logger.Warn("Failed to retrieve laboratory sync state", "error", err)
+		slog.Warn("Failed to retrieve laboratory sync state", "error", err)
 		errs = append(errs, ErrCheckLastSync)
 	} else if searchLabs {
 		// Sync labs if a new version is available
 		err := s.syncLabs(ctx)
 		if err != nil {
-			logger.Error("Laboratory sources sync failed", "error", err)
+			slog.Error("Laboratory sources sync failed", "error", err)
 			errs = append(errs, err)
 		}
 	}
@@ -101,24 +101,24 @@ func (s *SyncService) shouldSearch(ctx context.Context, kind excel.SourceType) (
 		return true, nil
 	}
 
-	logger.Info("Source search not required", "source_type", kind, "elapsed_hours", math.Round(elapsed.Hours()))
+	slog.Info("Source search not required", "source_type", kind, "elapsed_hours", math.Round(elapsed.Hours()))
 
 	return false, nil
 }
 
 // Sync forces a search and sync of both source types, ignoring the interval.
 func (s *SyncService) Sync(ctx context.Context) error {
-	logger.Info("Starting sources sync")
+	slog.Info("Starting sources sync")
 
 	var errs []error
 
 	if err := s.syncSchedules(ctx); err != nil {
-		logger.Error("Schedule sources sync failed", "error", err)
+		slog.Error("Schedule sources sync failed", "error", err)
 		errs = append(errs, err)
 	}
 
 	if err := s.syncLabs(ctx); err != nil {
-		logger.Error("Laboratory sources sync failed", "error", err)
+		slog.Error("Laboratory sources sync failed", "error", err)
 		errs = append(errs, err)
 	}
 
@@ -130,18 +130,18 @@ func (s *SyncService) Sync(ctx context.Context) error {
 }
 
 func (s *SyncService) syncSchedules(ctx context.Context) error {
-	logger.Info("Starting schedule sources sync")
+	slog.Info("Starting schedule sources sync")
 
 	webSources, err := s.importService.FindLatestScheduleSources(ctx)
 	if err != nil {
-		logger.Error("Error retrieving latest schedule sources from web", "error", err)
+		slog.Error("Error retrieving latest schedule sources from web", "error", err)
 		return fmt.Errorf("error retrieving latest schedule sources from web: %w", err)
 	}
 
 	s.recordSearchAttempt(ctx, excel.SourceTypeSchedule)
 
 	if webSources == nil || len(webSources.Sources) == 0 {
-		logger.Warn("No schedule sources found on web")
+		slog.Warn("No schedule sources found on web")
 		return nil
 	}
 
@@ -151,11 +151,11 @@ func (s *SyncService) syncSchedules(ctx context.Context) error {
 	}
 
 	if len(pending) == 0 {
-		logger.Info("All schedule sources are up to date")
+		slog.Info("All schedule sources are up to date")
 		return nil
 	}
 
-	logger.Info("New schedule sources found, starting import", "count", len(pending))
+	slog.Info("New schedule sources found, starting import", "count", len(pending))
 
 	if err := s.persistAllScheduleSources(ctx, pending); err != nil {
 		return err
@@ -165,18 +165,18 @@ func (s *SyncService) syncSchedules(ctx context.Context) error {
 }
 
 func (s *SyncService) syncLabs(ctx context.Context) error {
-	logger.Info("Starting laboratory sources sync")
+	slog.Info("Starting laboratory sources sync")
 
 	labSources, err := s.importService.FindLatestLabSources(ctx)
 	if err != nil {
-		logger.Error("Error retrieving latest laboratory sources from web", "error", err)
+		slog.Error("Error retrieving latest laboratory sources from web", "error", err)
 		return fmt.Errorf("error retrieving latest laboratory sources from web: %w", err)
 	}
 
 	s.recordSearchAttempt(ctx, excel.SourceTypeLab)
 
 	if labSources == nil || len(labSources.Sources) == 0 {
-		logger.Warn("No laboratory sources found on web")
+		slog.Warn("No laboratory sources found on web")
 		return nil
 	}
 
@@ -186,11 +186,11 @@ func (s *SyncService) syncLabs(ctx context.Context) error {
 	}
 
 	if len(pending) == 0 {
-		logger.Info("All laboratory sources are up to date")
+		slog.Info("All laboratory sources are up to date")
 		return nil
 	}
 
-	logger.Info("New laboratory sources found, starting import", "count", len(pending))
+	slog.Info("New laboratory sources found, starting import", "count", len(pending))
 
 	if err := s.persistAllLabSources(ctx, pending); err != nil {
 		return err
@@ -240,9 +240,9 @@ func (s *SyncService) pendingLabSources(ctx context.Context, sources []source.La
 func (s *SyncService) persistAllScheduleSources(ctx context.Context, sources []source.ScheduleSource) error {
 	var errs []error
 	for i, src := range sources {
-		logger.Info("Persisting source", "index", i, "uri", src.Metadata().URI, "name", src.Metadata().Name)
+		slog.Info("Persisting source", "index", i, "uri", src.Metadata().URI, "name", src.Metadata().Name)
 		if err := s.excelService.PersistScheduleSource(ctx, src); err != nil {
-			logger.Error("Failed to persist source", "index", i, "uri", src.Metadata().URI, "error", err)
+			slog.Error("Failed to persist source", "index", i, "uri", src.Metadata().URI, "error", err)
 			errs = append(errs, fmt.Errorf("source %d (%s): %w", i, src.Metadata().URI, err))
 		}
 	}
@@ -257,9 +257,9 @@ func (s *SyncService) persistAllScheduleSources(ctx context.Context, sources []s
 func (s *SyncService) persistAllLabSources(ctx context.Context, sources []source.LabSource) error {
 	var errs []error
 	for i, src := range sources {
-		logger.Info("Persisting laboratory source", "index", i, "uri", src.Metadata().URI, "name", src.Metadata().Name)
+		slog.Info("Persisting laboratory source", "index", i, "uri", src.Metadata().URI, "name", src.Metadata().Name)
 		if err := s.excelService.PersistLabSource(ctx, src); err != nil {
-			logger.Error("Failed to persist laboratory source", "index", i, "uri", src.Metadata().URI, "error", err)
+			slog.Error("Failed to persist laboratory source", "index", i, "uri", src.Metadata().URI, "error", err)
 			errs = append(errs, fmt.Errorf("laboratory source %d (%s): %w", i, src.Metadata().URI, err))
 		}
 	}
@@ -273,13 +273,13 @@ func (s *SyncService) persistAllLabSources(ctx context.Context, sources []source
 
 func (s *SyncService) recordSearchAttempt(ctx context.Context, kind excel.SourceType) {
 	if err := s.syncRepository.SetLastSearchAttempt(ctx, kind, time.Now().In(timezone.ParaguayTZ)); err != nil {
-		logger.Error("Failed to set last search attempt", "source_type", kind, "error", err)
+		slog.Error("Failed to set last search attempt", "source_type", kind, "error", err)
 	}
 }
 
 func (s *SyncService) recordSyncAttempt(ctx context.Context, kind excel.SourceType) error {
 	if err := s.syncRepository.SetLastSyncAttempt(ctx, kind, time.Now().In(timezone.ParaguayTZ)); err != nil {
-		logger.Error("Failed to set last sync attempt", "source_type", kind, "error", err)
+		slog.Error("Failed to set last sync attempt", "source_type", kind, "error", err)
 		return fmt.Errorf("error setting last sync attempt: %w", err)
 	}
 

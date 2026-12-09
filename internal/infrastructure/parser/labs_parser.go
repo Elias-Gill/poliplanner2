@@ -3,6 +3,7 @@ package parser
 import (
 	"fmt"
 	"io"
+	"log/slog"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -11,7 +12,6 @@ import (
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/parser/commons"
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/parser/engine"
 	"github.com/elias-gill/poliplanner2/internal/model/academic"
-	"github.com/elias-gill/poliplanner2/logger"
 )
 
 // Laboratories are parsed differently from class schedules. In the schedules file each row is
@@ -282,7 +282,7 @@ func (a *labAccumulator) addEntry(day academic.WeekDay, entry dayEntry, room str
 	a.labs[key] = append(a.labs[key], dto)
 
 	if strings.EqualFold(entry.Section, defaultSection) && len(a.labs[key]) > 1 {
-		logger.Warn("multiple schedules for an unnamed laboratory section",
+		slog.Warn("multiple schedules for an unnamed laboratory section",
 			"subject", a.currentSubject,
 			"plan", a.currentPlan,
 			"day", day.String(),

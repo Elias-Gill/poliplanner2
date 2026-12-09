@@ -2,13 +2,13 @@ package engine
 
 import (
 	"io"
+	"log/slog"
 	"os"
 	"runtime"
 	"strings"
 	"unicode"
 
 	"github.com/elias-gill/poliplanner2/internal/infrastructure/parser/exceptions"
-	"github.com/elias-gill/poliplanner2/logger"
 	"github.com/xuri/excelize/v2"
 )
 
@@ -252,7 +252,7 @@ func memUsageStatus(label string, do func()) {
 	allocKB := float64(m2.TotalAlloc-m1.TotalAlloc) / 1024
 	allocMB := allocKB / 1024
 
-	logger.Debug(label+" - Alloc delta",
+	slog.Debug(label+" - Alloc delta",
 		"KB", allocKB,
 		"MB", allocMB,
 	)
@@ -260,7 +260,7 @@ func memUsageStatus(label string, do func()) {
 	heapKB := float64(m2.HeapAlloc-m1.HeapAlloc) / 1024
 	heapMB := heapKB / 1024
 
-	logger.Debug(label+" - Heap delta",
+	slog.Debug(label+" - Heap delta",
 		"KB", heapKB,
 		"MB", heapMB,
 	)

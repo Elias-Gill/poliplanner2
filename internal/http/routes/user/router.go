@@ -1,15 +1,15 @@
 package user
 
 import (
-	render "github.com/elias-gill/poliplanner2/internal/render/html"
-	"github.com/elias-gill/poliplanner2/internal/service/auth"
-	"github.com/elias-gill/poliplanner2/logger"
-	"github.com/go-chi/chi/v5"
-
+	"log/slog"
 	"net/http"
 
 	utils "github.com/elias-gill/poliplanner2/internal/http"
 	"github.com/elias-gill/poliplanner2/internal/http/cookie"
+	render "github.com/elias-gill/poliplanner2/internal/render/html"
+	"github.com/elias-gill/poliplanner2/internal/service/auth"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type Handler struct {
@@ -44,7 +44,7 @@ func (h *Handler) Routes() chi.Router {
 func (h *Handler) index(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.tmpl.RenderPage(w, "user/index.html", nil); err != nil {
-		logger.Error("Cannot render user_index template", "error", err)
+		slog.Error("Cannot render user_index template", "error", err)
 	}
 }
 

@@ -7,6 +7,9 @@ import (
 	_ "time/tzdata"
 )
 
+// REFACTOR: esta porqueria la verdad que deberia de desaparecer. Deberia de haber una mejor
+// forma de configurar esto.
+
 var ParaguayTZ = func() *time.Location {
 	loc, err := time.LoadLocation("America/Asuncion")
 	if err != nil {

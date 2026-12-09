@@ -3,6 +3,7 @@ package dashboard
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 
@@ -17,7 +18,6 @@ import (
 	agendaSrv "github.com/elias-gill/poliplanner2/internal/service/agenda"
 	excelSrv "github.com/elias-gill/poliplanner2/internal/service/excel"
 	"github.com/elias-gill/poliplanner2/internal/service/schedule"
-	"github.com/elias-gill/poliplanner2/logger"
 	"github.com/go-chi/chi/v5"
 )
 
@@ -105,7 +105,7 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 
 		err = h.tmpl.RenderPartial(w, "dashboard/index.html", "dashboard/schedule_content", content)
 		if err != nil {
-			logger.Error("Failed to render HTMX schedule partial", "scheduleID", scheduleID, "error", err)
+			slog.Error("Failed to render HTMX schedule partial", "scheduleID", scheduleID, "error", err)
 		}
 		return
 	}
@@ -113,7 +113,7 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 	// Full page initial load
 	userSchedules, err := h.scheduleService.ListUserSchedules(ctx, userID)
 	if err != nil {
-		logger.Error("Failed to fetch user schedules", "userID", userID, "error", err)
+		slog.Error("Failed to fetch user schedules", "userID", userID, "error", err)
 		utils.Redirect(w, r, "/500")
 		return
 	}
@@ -124,13 +124,13 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 
 	// Transparency notice: last successfully parsed Excel source per type.
 	if scheduleVersion, err := h.excelService.LatestVersion(ctx, excelModel.SourceTypeSchedule); err != nil {
-		logger.Error("Failed to fetch latest schedule excel version", "error", err)
+		slog.Error("Failed to fetch latest schedule excel version", "error", err)
 	} else {
 		data.ScheduleVersion = scheduleVersion
 	}
 
 	if labVersion, err := h.excelService.LatestVersion(ctx, excelModel.SourceTypeLab); err != nil {
-		logger.Error("Failed to fetch latest lab excel version", "error", err)
+		slog.Error("Failed to fetch latest lab excel version", "error", err)
 	} else {
 		data.LabVersion = labVersion
 	}
@@ -161,7 +161,7 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 
 	err = h.tmpl.RenderPage(w, "dashboard/index.html", data)
 	if err != nil {
-		logger.Error("Failed to render dashboard page", "userID", userID, "error", err)
+		slog.Error("Failed to render dashboard page", "userID", userID, "error", err)
 	}
 }
 
@@ -185,7 +185,7 @@ func (h *Handler) dashboardSchedule(w http.ResponseWriter, r *http.Request) {
 
 	err = h.tmpl.RenderPartial(w, "dashboard/index.html", "dashboard/schedule_content", content)
 	if err != nil {
-		logger.Error("Failed to render schedule partial fragment", "scheduleID", scheduleID, "error", err)
+		slog.Error("Failed to render schedule partial fragment", "scheduleID", scheduleID, "error", err)
 	}
 }
 
@@ -315,7 +315,7 @@ func (h *Handler) renderAgendaList(w http.ResponseWriter, r *http.Request, userI
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.tmpl.RenderPartial(w, "dashboard/index.html", "dashboard/agenda_list", panel); err != nil {
-		logger.Error("Failed to render agenda list", "scheduleID", scheduleID, "error", err)
+		slog.Error("Failed to render agenda list", "scheduleID", scheduleID, "error", err)
 	}
 }
 
@@ -330,7 +330,7 @@ func (h *Handler) handleAgendaMutationError(w http.ResponseWriter, r *http.Reque
 	case errors.Is(err, agendaSrv.ErrPermissionDenied):
 		utils.Redirect(w, r, "/permission_denied")
 	default:
-		logger.Error("Agenda mutation failed", "scheduleID", scheduleID, "error", err)
+		slog.Error("Agenda mutation failed", "scheduleID", scheduleID, "error", err)
 		utils.Redirect(w, r, "/500")
 	}
 }

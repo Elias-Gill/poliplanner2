@@ -3,13 +3,13 @@ package metadata
 import (
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"os"
 	"path"
 	"strings"
 	"unicode"
 
 	"github.com/elias-gill/poliplanner2/internal/model/academic"
-	"github.com/elias-gill/poliplanner2/logger"
 )
 
 type subjects struct {
@@ -251,7 +251,7 @@ func (m *MetadataService) loadData(career, basePath string) error {
 	metaFile := path.Join(basePath, "curriculums", fmt.Sprintf("%s.json", career))
 	data, err := os.ReadFile(metaFile)
 	if err != nil {
-		logger.Warn("Curriculum metadata file missing or unreadable during initialization", "file", metaFile)
+		slog.Warn("Curriculum metadata file missing or unreadable during initialization", "file", metaFile)
 		m.hasCareerInfo = false
 	} else {
 		if err := json.Unmarshal(data, &m.careerInfo); err != nil {

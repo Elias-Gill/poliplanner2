@@ -13,8 +13,8 @@ import (
 	"github.com/elias-gill/poliplanner2/internal/service/auth"
 	"github.com/elias-gill/poliplanner2/internal/service/email"
 	userService "github.com/elias-gill/poliplanner2/internal/service/user"
-	"github.com/elias-gill/poliplanner2/logger"
 	"github.com/go-chi/chi/v5"
+	"log/slog"
 )
 
 type Handler struct {
@@ -49,21 +49,21 @@ func (h *Handler) Routes() chi.Router {
 	r.Get("/500", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
 		if err := h.tmpl.RenderPage(w, "500.html", nil); err != nil {
-			logger.Error("Cannot render 500 template", "error", err)
+			slog.Error("Cannot render 500 template", "error", err)
 		}
 	})
 
 	r.Get("/bad_form", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
 		if err := h.tmpl.RenderPage(w, "bad_form.html", nil); err != nil {
-			logger.Error("Cannot render bad_form template", "error", err)
+			slog.Error("Cannot render bad_form template", "error", err)
 		}
 	})
 
 	r.Get("/permission_denied", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html")
 		if err := h.tmpl.RenderPage(w, "permission_denied.html", nil); err != nil {
-			logger.Error("Cannot render permission_denied template", "error", err)
+			slog.Error("Cannot render permission_denied template", "error", err)
 		}
 	})
 
@@ -99,7 +99,7 @@ func (h *Handler) homePage(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := h.tmpl.RenderPage(w, "landing.html", nil); err != nil {
-		logger.Error("Cannot render landing template", "error", err)
+		slog.Error("Cannot render landing template", "error", err)
 	}
 }
 
@@ -111,7 +111,7 @@ func (h *Handler) loginPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.tmpl.RenderPage(w, "auth/login.html", data); err != nil {
-		logger.Error("Cannot render login template", "error", err)
+		slog.Error("Cannot render login template", "error", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 	}
 }
@@ -216,7 +216,7 @@ func (h *Handler) passwordRecoveryPage(w http.ResponseWriter, r *http.Request) {
 	}
 	err := h.tmpl.RenderPage(w, "auth/password-recovery.html", data)
 	if err != nil {
-		logger.Error("Cannot load recovery template", "error", err)
+		slog.Error("Cannot load recovery template", "error", err)
 		utils.Redirect(w, r, "/500")
 	}
 }
@@ -259,7 +259,7 @@ func (h *Handler) passwordRecovery(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.emailService.SendRecoveryEmail(email, token); err != nil {
-		logger.Error("Failed to send recovery email", "error", err)
+		slog.Error("Failed to send recovery email", "error", err)
 		data := map[string]any{
 			"Error": "Hubo un problema al enviar el correo. Por favor intenta nuevamente más tarde.",
 			"Email": email,

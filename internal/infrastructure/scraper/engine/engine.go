@@ -14,7 +14,7 @@ import (
 	"github.com/PuerkitoBio/goquery"
 	"github.com/gocolly/colly/v2"
 
-	log "github.com/elias-gill/poliplanner2/logger"
+	"log/slog"
 )
 
 const DefaultTargetURL = "https://www.pol.una.py/academico/horarios-de-clases-y-examenes/"
@@ -57,7 +57,7 @@ func NewScrapeEngine(drive DriveHelper, targetURL string) *ScrapeEngine {
 	}
 
 	if drive == nil {
-		log.Warn(ErrorGoogleDriveNotInit.Error())
+		slog.Warn(ErrorGoogleDriveNotInit.Error())
 	}
 
 	return &ScrapeEngine{
@@ -69,7 +69,7 @@ func NewScrapeEngine(drive DriveHelper, targetURL string) *ScrapeEngine {
 
 // Discover walks the configured target page and returns every relevant source.
 func (e *ScrapeEngine) Discover(ctx context.Context, filter Filter) ([]*WebSource, error) {
-	log.Info("Finding web sources", "target_url", e.targetURL)
+	slog.Info("Finding web sources", "target_url", e.targetURL)
 
 	sources := make([]*WebSource, 0, 16)
 
@@ -104,7 +104,7 @@ func (e *ScrapeEngine) Discover(ctx context.Context, filter Filter) ([]*WebSourc
 	})
 
 	collector.OnError(func(r *colly.Response, err error) {
-		log.Warn("Scraper error", "url", r.Request.URL, "error", err)
+		slog.Warn("Scraper error", "url", r.Request.URL, "error", err)
 	})
 
 	if err := collector.Visit(e.targetURL); err != nil {
