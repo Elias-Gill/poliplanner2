@@ -170,6 +170,7 @@ type latestDayTracker struct {
 
 func (t *latestDayTracker) Add(currentDate time.Time) (newer, same bool) {
 	// Strip the time component to compare calendar days only.
+	currentDate = currentDate.In(timezone.ParaguayTZ)
 	currentDay := time.Date(currentDate.Year(), currentDate.Month(), currentDate.Day(), 0, 0, 0, 0, timezone.ParaguayTZ)
 	newestDay := time.Date(t.newestDate.Year(), t.newestDate.Month(), t.newestDate.Day(), 0, 0, 0, 0, timezone.ParaguayTZ)
 

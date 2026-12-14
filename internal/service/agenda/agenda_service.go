@@ -137,7 +137,7 @@ func buildPanel(scheduleID scheduleModel.ScheduleID, events []agendaModel.Event)
 		Calendar:   make([]agendaModel.CalendarEvent, 0, len(events)),
 	}
 
-	today := time.Now().In(timezone.ParaguayTZ).Format(agendaModel.DateLayout)
+	today := timezone.Now().Format(agendaModel.DateLayout)
 
 	for _, event := range events {
 		view := buildEventView(event, today)
@@ -155,7 +155,7 @@ func buildPanel(scheduleID scheduleModel.ScheduleID, events []agendaModel.Event)
 
 func buildEventView(event agendaModel.Event, today string) agendaModel.EventView {
 	display := event.Date
-	if parsed, err := time.Parse(agendaModel.DateLayout, event.Date); err == nil {
+	if parsed, err := time.ParseInLocation(agendaModel.DateLayout, event.Date, timezone.ParaguayTZ); err == nil {
 		display = parsed.Format("02/01/2006")
 	}
 
@@ -176,11 +176,11 @@ func urgencyFor(date, today string, completed bool) string {
 		return "muted"
 	}
 
-	parsedDate, err := time.Parse(agendaModel.DateLayout, date)
+	parsedDate, err := time.ParseInLocation(agendaModel.DateLayout, date, timezone.ParaguayTZ)
 	if err != nil {
 		return "muted"
 	}
-	parsedToday, err := time.Parse(agendaModel.DateLayout, today)
+	parsedToday, err := time.ParseInLocation(agendaModel.DateLayout, today, timezone.ParaguayTZ)
 	if err != nil {
 		return "muted"
 	}

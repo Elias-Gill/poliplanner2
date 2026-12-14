@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/elias-gill/poliplanner2/internal/config/timezone"
 	txManager "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/tx_manager"
 	agendaModel "github.com/elias-gill/poliplanner2/internal/model/agenda"
 	"github.com/elias-gill/poliplanner2/internal/model/schedule"
@@ -87,19 +88,24 @@ func (r *SqliteAgendaRepository) GetByID(ctx context.Context, eventID agendaMode
 func (r *SqliteAgendaRepository) Insert(ctx context.Context, event *agendaModel.Event) error {
 	exec := txManager.GetExecutor(ctx, r.db)
 
+	now := timezone.FormatDB(timezone.Now())
 	res, err := exec.ExecContext(ctx, `
 		INSERT INTO horarios_eventos (
 			schedule_id,
 			title,
 			description,
 			event_date,
-			completed
-		) VALUES (?, ?, ?, ?, ?)`,
+			completed,
+			created_at,
+			updated_at
+		) VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		event.ScheduleID,
 		event.Title,
 		event.Description,
 		event.Date,
 		event.Completed,
+		now,
+		now,
 	)
 	if err != nil {
 		return fmt.Errorf("insert agenda event: %w", err)
@@ -123,12 +129,13 @@ func (r *SqliteAgendaRepository) Update(ctx context.Context, event *agendaModel.
 		    description = ?,
 		    event_date = ?,
 		    completed = ?,
-		    updated_at = datetime('now')
+		    updated_at = ?
 		WHERE id = ?`,
 		event.Title,
 		event.Description,
 		event.Date,
 		event.Completed,
+		timezone.FormatDB(timezone.Now()),
 		event.ID,
 	)
 	if err != nil {

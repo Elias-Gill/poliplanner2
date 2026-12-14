@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/elias-gill/poliplanner2/internal/config/timezone"
 	txManager "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/tx_manager"
@@ -34,7 +33,7 @@ func (s *SqliteScheduleStore) Save(ctx context.Context, sche schedule.Schedule) 
 	res, err := exec.ExecContext(ctx, `
 		INSERT INTO horarios(usuario_id, titulo, creado_en)
 		VALUES (?, ?, ?)`,
-		sche.Owner, sche.Title, time.Now().In(timezone.ParaguayTZ),
+		sche.Owner, sche.Title, timezone.FormatDB(timezone.Now()),
 	)
 	if err != nil {
 		return 0, err
@@ -88,7 +87,7 @@ func (s *SqliteScheduleStore) GetByID(ctx context.Context, ID schedule.ScheduleI
 	exec := txManager.GetExecutor(ctx, s.db)
 
 	var sch schedule.ScheduleDetails
-	var created string
+	var created sql.NullTime
 
 	row := exec.QueryRowContext(ctx, `
         SELECT usuario_id, titulo, creado_en
@@ -103,8 +102,9 @@ func (s *SqliteScheduleStore) GetByID(ctx context.Context, ID schedule.ScheduleI
 	}
 
 	sch.ID = ID
-	t, _ := time.Parse("2006-01-02 15:04:05", created)
-	sch.CreatedAt = t
+	if created.Valid {
+		sch.CreatedAt = timezone.FromDB(created.Time)
+	}
 
 	courseRows, err := exec.QueryContext(ctx, `
         SELECT curso_id 

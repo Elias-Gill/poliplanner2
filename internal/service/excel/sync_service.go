@@ -272,13 +272,13 @@ func (s *SyncService) persistAllLabSources(ctx context.Context, sources []source
 }
 
 func (s *SyncService) recordSearchAttempt(ctx context.Context, kind excel.SourceType) {
-	if err := s.syncRepository.SetLastSearchAttempt(ctx, kind, time.Now().In(timezone.ParaguayTZ)); err != nil {
+	if err := s.syncRepository.SetLastSearchAttempt(ctx, kind, timezone.Now()); err != nil {
 		slog.Error("Failed to set last search attempt", "source_type", kind, "error", err)
 	}
 }
 
 func (s *SyncService) recordSyncAttempt(ctx context.Context, kind excel.SourceType) error {
-	if err := s.syncRepository.SetLastSyncAttempt(ctx, kind, time.Now().In(timezone.ParaguayTZ)); err != nil {
+	if err := s.syncRepository.SetLastSyncAttempt(ctx, kind, timezone.Now()); err != nil {
 		slog.Error("Failed to set last sync attempt", "source_type", kind, "error", err)
 		return fmt.Errorf("error setting last sync attempt: %w", err)
 	}

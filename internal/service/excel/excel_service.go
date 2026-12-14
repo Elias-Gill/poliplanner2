@@ -118,11 +118,11 @@ func (e ExcelService) IsSourceUpToDate(
 // PersistScheduleSource parses and persists a schedule source, recording both
 // the parse audit and the resulting version.
 func (e ExcelService) PersistScheduleSource(ctx context.Context, src source.ScheduleSource) error {
-	startedAt := time.Now().In(timezone.ParaguayTZ)
+	startedAt := timezone.Now()
 
 	periodID, sheetCount, parseErr := e.parseScheduleSource(ctx, src)
 
-	finishedAt := time.Now().In(timezone.ParaguayTZ)
+	finishedAt := timezone.Now()
 	meta := src.Metadata()
 
 	audit := &excel.ParseAudit{
@@ -314,11 +314,11 @@ func (e ExcelService) parseScheduleSource(ctx context.Context, source source.Sch
 // PersistLabSource parses and persists a laboratory source, recording both the
 // parse audit and the resulting version.
 func (e ExcelService) PersistLabSource(ctx context.Context, src source.LabSource) error {
-	startedAt := time.Now().In(timezone.ParaguayTZ)
+	startedAt := timezone.Now()
 
 	periodID, sheetCount, parseErr := e.parseLabSource(ctx, src)
 
-	finishedAt := time.Now().In(timezone.ParaguayTZ)
+	finishedAt := timezone.Now()
 	meta := src.Metadata()
 
 	audit := &excel.ParseAudit{

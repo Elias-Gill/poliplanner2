@@ -26,14 +26,11 @@ type Session struct {
 	LastUse    time.Time
 }
 
-// REFACTOR: en algun momento tengo que cambiar el tema de las horas para que sea mas limpio.
-// Usar todo en UTC y luego hacer las transformaciones cuando se necesario o algo asi.
-
 // ExtendIfNeeded extends the session expiration only if the remaining time is below the
 // defined threshold, preventing the session from being indefinitely prolonged by continuous
 // activity.
 func (s *Session) ExtendIfNeeded() {
-	now := time.Now().In(timezone.ParaguayTZ)
+	now := timezone.Now()
 
 	s.LastUse = now
 
@@ -44,7 +41,7 @@ func (s *Session) ExtendIfNeeded() {
 }
 
 func (s *Session) HasExpired() bool {
-	now := time.Now().In(timezone.ParaguayTZ)
+	now := timezone.Now()
 
 	sessionLimitReached := now.Sub(s.CreatedAt) > maxSessionDuration
 
@@ -52,7 +49,7 @@ func (s *Session) HasExpired() bool {
 }
 
 func NewSession(userID user.UserID) *Session {
-	now := time.Now().In(timezone.ParaguayTZ)
+	now := timezone.Now()
 	return &Session{
 		ID:         generateSessionID(),
 		User:       userID,

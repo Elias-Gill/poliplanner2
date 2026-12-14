@@ -2,29 +2,32 @@
   <div
     id="dashboard-content"
     x-data="examScheduleApp()"
-    class="mt-4 space-y-4 md:space-y-6">
+    class="mt-4 space-y-4 md:space-y-6 transition-opacity duration-150 [&.htmx-request]:opacity-[0.55] [&.htmx-request]:pointer-events-none">
     <!-- Horario de clases, agenda y laboratorios -->
-    <div data-dash-panel="horario" class="transition-colors">
+    <div data-dash-panel="horario" class="overflow-visible transition-colors">
       <!-- Selector de vista -->
-      <div class="mb-3 flex justify-start">
-        <div class="dash-subtabs" role="group" aria-label="Vista del horario">
+      <div class="mb-3 flex justify-start rounded-t-sm">
+        <div
+          class="inline-flex self-start sm:self-center items-center gap-[0.1rem] p-[0.15rem] border border-[var(--app-line)] rounded-sm bg-[var(--app-surface-muted)] dark:border-[var(--app-line)] dark:bg-[var(--app-surface-muted)]"
+          role="group"
+          aria-label="Vista del horario">
           <button
             type="button"
-            class="dash-subtab dash-subtab-active"
+            class="px-[0.7rem] py-[0.3rem] rounded-[0.125rem] bg-transparent text-[var(--app-text-muted)] text-[11px] font-semibold cursor-pointer transition-colors hover:text-[var(--app-text)] aria-pressed:bg-[var(--app-surface)] aria-pressed:text-primary-700 aria-pressed:shadow-[0_1px_4px_rgba(0,0,0,0.18)] aria-pressed:hover:text-primary-700 dark:aria-pressed:text-primary-300 dark:aria-pressed:hover:text-primary-300 dark:aria-pressed:shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
             data-dash-subview="clases"
             aria-pressed="true">
             Clases
           </button>
           <button
             type="button"
-            class="dash-subtab"
+            class="px-[0.7rem] py-[0.3rem] rounded-[0.125rem] bg-transparent text-[var(--app-text-muted)] text-[11px] font-semibold cursor-pointer transition-colors hover:text-[var(--app-text)] aria-pressed:bg-[var(--app-surface)] aria-pressed:text-primary-700 aria-pressed:shadow-[0_1px_4px_rgba(0,0,0,0.18)] aria-pressed:hover:text-primary-700 dark:aria-pressed:text-primary-300 dark:aria-pressed:hover:text-primary-300 dark:aria-pressed:shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
             data-dash-subview="agenda"
             aria-pressed="false">
             Agenda
           </button>
           <button
             type="button"
-            class="dash-subtab"
+            class="px-[0.7rem] py-[0.3rem] rounded-[0.125rem] bg-transparent text-[var(--app-text-muted)] text-[11px] font-semibold cursor-pointer transition-colors hover:text-[var(--app-text)] aria-pressed:bg-[var(--app-surface)] aria-pressed:text-primary-700 aria-pressed:shadow-[0_1px_4px_rgba(0,0,0,0.18)] aria-pressed:hover:text-primary-700 dark:aria-pressed:text-primary-300 dark:aria-pressed:hover:text-primary-300 dark:aria-pressed:shadow-[0_1px_4px_rgba(0,0,0,0.4)]"
             data-dash-subview="labs"
             aria-pressed="false">
             Laboratorios

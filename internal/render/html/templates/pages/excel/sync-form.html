@@ -47,8 +47,7 @@
     </header>
 
     <!-- Credentials -->
-    <section
-      class="card px-5 py-4 shadow-sm">
+    <section class="card px-5 py-4 shadow-sm">
       <label
         for="authKey"
         class="block text-sm font-medium text-gray-700 dark:text-zinc-300">
@@ -74,8 +73,7 @@
     </section>
 
     <!-- Automatic sync -->
-    <section
-      class="card px-5 py-5 shadow-sm">
+    <section class="card px-5 py-5 shadow-sm">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h2 class="text-base font-semibold text-gray-900 dark:text-zinc-100">
@@ -127,8 +125,7 @@
     </section>
 
     <!-- Manual upload -->
-    <section
-      class="card px-5 py-5 shadow-sm">
+    <section class="card px-5 py-5 shadow-sm">
       <div>
         <h2 class="text-base font-semibold text-gray-900 dark:text-zinc-100">
           Subida manual
@@ -142,10 +139,7 @@
       <form x-on:submit.prevent="runUpload()" class="mt-4 space-y-4">
         <!-- Source type -->
         <div>
-          <span
-            class="field-label mb-1.5">
-            Tipo de fuente
-          </span>
+          <span class="field-label mb-1.5"> Tipo de fuente </span>
           <div
             class="grid grid-cols-2 gap-1 rounded-sm border border-gray-300 bg-gray-100 p-1 dark:border-zinc-700 dark:bg-zinc-950">
             <template x-for="option in types" :key="option.value">
@@ -169,9 +163,7 @@
         <!-- Period + date -->
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label
-              for="periodSelect"
-              class="field-label mb-1.5">
+            <label for="periodSelect" class="field-label mb-1.5">
               Período académico
             </label>
             <select
@@ -185,9 +177,7 @@
             </select>
           </div>
           <div>
-            <label
-              for="dateInput"
-              class="field-label mb-1.5">
+            <label for="dateInput" class="field-label mb-1.5">
               Fecha de la fuente
             </label>
             <input
@@ -201,9 +191,7 @@
 
         <!-- Download URL -->
         <div>
-          <label
-            for="downloadUrl"
-            class="field-label mb-1.5">
+          <label for="downloadUrl" class="field-label mb-1.5">
             Link de descarga directa
             <span class="text-red-600">*</span>
           </label>
@@ -221,9 +209,7 @@
 
         <!-- Optional name -->
         <div>
-          <label
-            for="nameInput"
-            class="field-label mb-1.5">
+          <label for="nameInput" class="field-label mb-1.5">
             Nombre de la fuente
             <span class="font-normal text-gray-400">(opcional)</span>
           </label>
@@ -237,8 +223,7 @@
 
         <!-- Optional file -->
         <div>
-          <span
-            class="field-label mb-1.5">
+          <span class="field-label mb-1.5">
             Archivo Excel
             <span class="font-normal text-gray-400">(opcional)</span>
           </span>

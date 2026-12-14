@@ -130,8 +130,16 @@ document.addEventListener("alpine:init", () => {
         if (!card) return;
 
         card.scrollIntoView({ behavior: "smooth", block: "center" });
-        card.classList.add("agenda-event-highlight");
-        setTimeout(() => card.classList.remove("agenda-event-highlight"), 2500);
+        card.classList.add(
+          "[outline:2px_solid_var(--color-primary-400)]",
+          "outline-offset-1"
+        );
+        setTimeout(() => {
+          card.classList.remove(
+            "[outline:2px_solid_var(--color-primary-400)]",
+            "outline-offset-1"
+          );
+        }, 2500);
       });
     },
 

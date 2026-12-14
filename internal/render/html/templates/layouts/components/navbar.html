@@ -1,5 +1,5 @@
 {{ define "components/navbar" }}
-<!-- REFACTOR: ver que hacer con el navbar, no me convence del todo la verdad -->
+  <!-- REFACTOR: ver que hacer con el navbar, no me convence del todo la verdad -->
   <header
     class="flex items-center justify-between px-4 md:px-8 py-3 border-b border-gray-200
     dark:border-gray-800 z-30 bg-white dark:bg-zinc-800 text-gray-800 dark:text-gray-200 shadow-sm">
@@ -56,7 +56,7 @@
 
     <!-- Herramientas y tema -->
     <div
-      class="nav-menu flex items-center gap-3 ml-auto"
+      class="relative flex items-center gap-3 ml-auto"
       x-data="{ navMenuOpen: false }"
       @keydown.escape.window="navMenuOpen = false">
       <button
@@ -65,7 +65,7 @@
         :aria-expanded="navMenuOpen"
         aria-haspopup="true"
         aria-label="Herramientas y guías"
-        class="nav-menu-toggle inline-flex items-center gap-2 px-2.5 py-2 rounded-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors cursor-pointer">
+        class="relative inline-flex items-center gap-2 px-2.5 py-2 rounded-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors cursor-pointer after:content-[''] after:absolute after:right-0 after:-bottom-0.5 after:left-0 after:h-px after:bg-primary-500/50 after:transition-colors hover:after:bg-primary-500 aria-expanded:after:bg-primary-500 dark:after:bg-primary-400/55 dark:hover:after:bg-primary-400 dark:aria-expanded:after:bg-primary-400">
         <svg
           class="w-4 h-4"
           fill="none"
@@ -98,15 +98,18 @@
         x-cloak
         x-transition.origin.top.right
         @click.outside="navMenuOpen = false"
-        class="nav-menu-panel">
-        <div class="nav-menu-grid">
-          <div>
-            <p class="nav-menu-heading">Herramientas</p>
-            <!-- FIX: volver a poner dentro del html directamente  -->
-            <!-- EL RANGE DESAPARECIO -->
+        class="absolute top-[calc(100%+0.5rem)] right-0 z-[60] w-[min(92vw,34rem)] max-h-[75vh] overflow-y-auto p-3 bg-[var(--app-surface)] border border-[var(--app-line)] rounded-sm shadow-[0_18px_40px_rgba(0,0,0,0.18)] dark:shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+          <!-- Columna de herramientas -->
+          <div class="flex flex-col">
+            <p class="m-0 font-semibold px-2 text-[10px] mb-2">Herramientas</p>
+
             {{ range navTools }}
-              <a href="{{ .Href }}" class="nav-menu-item">
-                <span class="nav-menu-icon">
+              <a
+                href="{{ .Href }}"
+                class="flex items-start gap-2.5 p-2 rounded-sm transition-colors hover:bg-[var(--app-surface-muted)]">
+                <span
+                  class="flex items-center justify-center shrink-0 w-8 h-8 border border-[var(--app-line)] rounded-sm bg-[var(--app-surface-muted)] text-primary-600 dark:text-primary-400">
                   <svg
                     class="w-4 h-4"
                     fill="none"
@@ -118,20 +121,36 @@
                   </svg>
                 </span>
                 <span class="min-w-0">
-                  <span class="nav-menu-title">{{ .Title }}</span>
-                  <span class="nav-menu-desc">{{ .Description }}</span>
+                  <span
+                    class="block text-[var(--app-text)] text-xs font-semibold leading-[1.3]"
+                    >{{ .Title }}</span
+                  >
+                  <span
+                    class="block mt-0.5 text-[var(--app-text-muted)] text-[11px] leading-[1.35]"
+                    >{{ .Description }}</span
+                  >
                 </span>
               </a>
             {{ end }}
+
+
+            <a
+              href="/tools"
+              class="mt-auto pt-1 pl-4 text-[11px] font-semibold text-[var(--app-muted)] hover:text-primary-600 dark:hover:text-primary-400 hover:underline">
+              Ver todas las herramientas
+            </a>
           </div>
 
-          <div>
-            <p class="nav-menu-heading">Guías</p>
-            <!-- FIX: El RANGE ya no existe -->
-            <!-- VOLVER A PONER EN EL HTML -->
+          <!-- Columna de guías -->
+          <div class="flex flex-col">
+            <p class="m-0 mb-2 px-2 text-[10px] font-semibold">Guías</p>
+
             {{ range navGuides }}
-              <a href="{{ .Href }}" class="nav-menu-item">
-                <span class="nav-menu-icon">
+              <a
+                href="{{ .Href }}"
+                class="flex items-start gap-2.5 p-2 rounded-sm transition-colors hover:bg-[var(--app-surface-muted)]">
+                <span
+                  class="flex items-center justify-center shrink-0 w-8 h-8 border border-[var(--app-line)] rounded-sm bg-[var(--app-surface-muted)] text-primary-600 dark:text-primary-400">
                   <svg
                     class="w-4 h-4"
                     fill="none"
@@ -143,17 +162,25 @@
                   </svg>
                 </span>
                 <span class="min-w-0">
-                  <span class="nav-menu-title">{{ .Title }}</span>
-                  <span class="nav-menu-desc">{{ .Description }}</span>
+                  <span
+                    class="block text-[var(--app-text)] text-xs font-semibold leading-[1.3]"
+                    >{{ .Title }}</span
+                  >
+                  <span
+                    class="block mt-0.5 text-[var(--app-text-muted)] text-[11px] leading-[1.35]"
+                    >{{ .Description }}</span
+                  >
                 </span>
               </a>
             {{ end }}
-          </div>
-        </div>
 
-        <div class="nav-menu-footer">
-          <a href="/tools">Ver todas las herramientas</a>
-          <a href="/guides">Ver todas las guías</a>
+
+            <a
+              href="/guides"
+              class="mt-auto pt-1 pl-4 text-[11px] font-semibold text-[var(--app-muted)] hover:text-primary-600 dark:hover:text-primary-400 hover:underline">
+              Ver todas las guías
+            </a>
+          </div>
         </div>
       </div>
 
