@@ -1,4 +1,4 @@
-{{ define "dashboard/schedule_content" }}
+{{ define "fragments/schedule_content" }}
   <div
     id="dashboard-content"
     x-data="examScheduleApp()"
@@ -34,17 +34,17 @@
 
       <!-- Cuerpo: horario semanal -->
       <div data-dash-subpanel="clases" id="vista_semana">
-        {{ template "dashboard/schedule_week" . }}
+        {{ template "fragments/schedule_week" . }}
       </div>
 
       <!-- Cuerpo: laboratorios -->
       <div data-dash-subpanel="labs" id="vista_labs" hidden>
-        {{ template "dashboard/schedule_labs" . }}
+        {{ template "fragments/schedule_labs" . }}
       </div>
 
       <!-- Cuerpo: agenda -->
       <div data-dash-subpanel="agenda" id="vista_agenda" hidden>
-        {{ template "dashboard/schedule_tasks" .Agenda }}
+        {{ template "fragments/schedule_tasks" .Agenda }}
       </div>
     </div>
 
@@ -54,7 +54,7 @@
       data-dash-panel="calendario"
       class="transition-colors"
       hidden>
-      {{ template "dashboard/schedule_calendar" . }}
+      {{ template "fragments/schedule_calendar" . }}
     </div>
 
     <!-- Cronograma de Exámenes -->
@@ -63,7 +63,7 @@
       data-dash-panel="examenes"
       class="transition-colors"
       hidden>
-      {{ template "dashboard/schedule_exams" . }}
+      {{ template "fragments/schedule_exams" . }}
     </div>
 
     <!-- Información de Secciones -->
@@ -72,7 +72,7 @@
       data-dash-panel="secciones"
       class="transition-colors"
       hidden>
-      {{ template "dashboard/schedule_sections" . }}
+      {{ template "fragments/schedule_sections" . }}
     </div>
   </div>
 {{ end }}

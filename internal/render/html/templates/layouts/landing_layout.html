@@ -1,0 +1,78 @@
+  <!doctype html>
+  <html lang="es" class="h-full">
+    <head>
+      <meta charset="UTF-8" />
+      <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+      <meta name="color-scheme" content="dark light" />
+
+      {{ template "components/seo_meta" . }}
+      {{ template "custom_tags" . }}
+      {{ template "components/head_scripts" . }}
+    </head>
+    <body
+      class="relative isolate flex min-h-full flex-col bg-white text-gray-900 antialiased selection:bg-primary-500 selection:text-white dark:bg-black dark:text-zinc-100">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_0_0,transparent_3px,rgba(15,23,42,0.22)_3px,rgba(15,23,42,0.22)_4px,transparent_4px),linear-gradient(to_right,rgba(15,23,42,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,0.05)_1px,transparent_1px)] [background-size:120px_120px] md:[background-size:192px_192px] dark:bg-[radial-gradient(circle_at_0_0,transparent_3px,rgba(255,255,255,0.2)_3px,rgba(255,255,255,0.2)_4px,transparent_4px),linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)]"></div>
+      {{ template "components/versions" . }}
+
+      <header>
+        <div
+          class="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-0 sm:gap-y-2 px-5 py-3">
+          <a
+            href="/"
+            class="order-1 flex shrink-0 items-center gap-2">
+            <img
+              src="/static/favicon.ico"
+              alt=""
+              class="h-6 w-6 object-contain" />
+            <span class="text-sm font-bold tracking-tight">PoliPlanner</span>
+          </a>
+
+          <div class="order-2 ml-auto shrink-0 md:order-3">
+            {{ template "components/theme-toggle" "theme-toggle-landing" }}
+          </div>
+
+          <nav
+            class="order-3 flex w-full items-center gap-x-5 text-sm md:order-2 md:w-auto md:flex-1 md:justify-end">
+            <a
+              href="/dashboard"
+              class="py-1 text-gray-600 transition-colors hover:text-primary-600 hover:underline dark:text-zinc-400 dark:hover:text-primary-400">
+              Dashboard
+            </a>
+            <a
+              href="/guides"
+              class="py-1 text-gray-600 transition-colors hover:text-primary-600 hover:underline dark:text-zinc-400 dark:hover:text-primary-400">
+              Guías
+            </a>
+            <a
+              href="/tools"
+              class="py-1 text-gray-600 transition-colors hover:text-primary-600 hover:underline dark:text-zinc-400 dark:hover:text-primary-400">
+              Herramientas
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="flex-1">
+        {{ template "content" . }}
+      </main>
+
+      <footer class="bg-zinc-700 text-primary-100/70 dark:bg-zinc-900">
+        <div
+          class="mx-auto w-full max-w-5xl px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <p class="max-w-3xl text-xs leading-relaxed">
+            <strong>PoliPlanner</strong> es un proyecto
+            independiente, desarrollado por y para estudiantes. No estamos
+            afiliados, asociados ni respaldados por la Universidad Nacional de
+            Asunción, la Facultad Politécnica, centros de estudiantes ni ninguna
+            otra autoridad u organización de la institución.
+          </p>
+        </div>
+      </footer>
+
+      {{ template "components/body_scripts" . }}
+    </body>
+  </html>
