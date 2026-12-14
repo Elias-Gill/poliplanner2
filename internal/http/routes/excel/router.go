@@ -33,7 +33,7 @@ const excelAuditVersionLimit = 5
 const excelAuditErrorLimit = 5
 
 type Handler struct {
-	tmpl           *render.TemplateManager
+	tmpl           *render.HTMLRenderer
 	excelService   *excel.ExcelService
 	syncService    *excel.SyncService
 	updateKey      string
@@ -41,12 +41,15 @@ type Handler struct {
 }
 
 func NewHandler(
-	tmpl *render.TemplateManager,
 	excelService *excel.ExcelService,
 	syncService *excel.SyncService,
 	updateKey string,
 	scraperTimeout time.Duration,
 ) *Handler {
+	tmpl := render.New()
+	tmpl.MustRegister("sync_form", render.Options{Files: []string{"pages/excel/sync-form.html"}})
+	tmpl.MustRegister("audit", render.Options{Files: []string{"pages/excel/audit.html"}})
+
 	return &Handler{
 		tmpl:           tmpl,
 		excelService:   excelService,
@@ -56,7 +59,14 @@ func NewHandler(
 	}
 }
 
-func (h *Handler) Routes() chi.Router {
+type auditPageData struct {
+	Versions []*excelModel.SheetVersion
+	Failures []*excelModel.ParseAudit
+	LastSync *time.Time
+	IsLab    bool
+}
+
+func (h *Handler) Route() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/", h.syncForm)
@@ -71,8 +81,7 @@ func (h *Handler) Routes() chi.Router {
 // ======================================
 
 func (h *Handler) syncForm(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.tmpl.RenderPage(w, "excel/sync-form.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "sync_form", "", nil); err != nil {
 		slog.Error("Cannot render sync-form template", "error", err)
 	}
 }
@@ -115,15 +124,14 @@ func (h *Handler) audit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"Versions": versions,
-		"Failures": failures,
-		"LastSync": state.LastSearchAt,
-		"IsLab":    kind == excelModel.SourceTypeLab,
+	data := auditPageData{
+		Versions: versions,
+		Failures: failures,
+		LastSync: state.LastSearchAt,
+		IsLab:    kind == excelModel.SourceTypeLab,
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.tmpl.RenderPage(w, "excel/audit.html", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "audit", "", data); err != nil {
 		slog.Error("Cannot render excel audit template", "error", err)
 	}
 }

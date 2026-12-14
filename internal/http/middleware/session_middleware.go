@@ -5,38 +5,26 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"strings"
 
 	utils "github.com/elias-gill/poliplanner2/internal/http"
 	"github.com/elias-gill/poliplanner2/internal/http/cookie"
 	"github.com/elias-gill/poliplanner2/internal/model/auth"
 	authModel "github.com/elias-gill/poliplanner2/internal/model/auth"
+	render "github.com/elias-gill/poliplanner2/internal/render/html"
 	authSrv "github.com/elias-gill/poliplanner2/internal/service/auth"
 )
-
-var ProtectedRoutes = []string{
-	"/dashboard",
-	"/schedule",
-	"/user",
-}
 
 // SessionMiddleware verifies session authentication for protected routes.
 func NewSessionMiddleware(authManager *authSrv.SessionService) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-
-			if !isProtectedRoute(r.URL.Path) {
-				next.ServeHTTP(w, r)
-				return
-			}
-
 			loginPage := buildLoginRedirect(r)
 
 			// If session cookie is not present, redirect to the login page
 			cookie, err := r.Cookie(cookie.SessionIDCookie)
 			if err != nil {
 				slog.Debug("session middleware redirect", "cause", "cookie not present")
-				utils.Redirect(w, r, loginPage)
+				render.Redirect(w, r, loginPage)
 				return
 			}
 
@@ -50,7 +38,7 @@ func NewSessionMiddleware(authManager *authSrv.SessionService) func(next http.Ha
 					"cause", "invalid session",
 					"error", err,
 				)
-				utils.Redirect(w, r, loginPage)
+				render.Redirect(w, r, loginPage)
 				return
 			}
 
@@ -58,16 +46,6 @@ func NewSessionMiddleware(authManager *authSrv.SessionService) func(next http.Ha
 			next.ServeHTTP(w, injectUserSession(r, *session))
 		})
 	}
-}
-
-// isProtectedRoute checks if a route requires authentication.
-func isProtectedRoute(path string) bool {
-	for _, p := range ProtectedRoutes {
-		if strings.HasPrefix(path, p) {
-			return true
-		}
-	}
-	return false
 }
 
 // buildLoginRedirect builds the login redirect URL preserving the requested path.

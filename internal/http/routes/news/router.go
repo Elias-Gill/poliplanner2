@@ -6,25 +6,31 @@ import (
 
 	render "github.com/elias-gill/poliplanner2/internal/render/html"
 	"github.com/go-chi/chi/v5"
-
-	utils "github.com/elias-gill/poliplanner2/internal/http"
 )
 
 type Handler struct {
-	tmpl *render.TemplateManager
+	tmpl *render.HTMLRenderer
 }
 
-func NewHandler(tmpl *render.TemplateManager) *Handler {
+func NewHandler() *Handler {
+	tmpl := render.New()
+	tmpl.MustRegister("limpieza_secciones_fantasma", render.Options{
+		Files: []string{"pages/news/limpieza_secciones_fantasma.html"},
+	})
+	tmpl.MustRegister("encuesta_conformidad", render.Options{
+		Files: []string{"pages/news/encuesta_conformidad.html"},
+	})
+
 	return &Handler{
 		tmpl: tmpl,
 	}
 }
 
-func (h *Handler) Routes() chi.Router {
+func (h *Handler) Route() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		utils.Redirect(w, r, "/")
+		render.Redirect(w, r, "/")
 	})
 
 	r.Get("/limpieza_secciones_fantasma", h.limpieza)
@@ -34,15 +40,13 @@ func (h *Handler) Routes() chi.Router {
 }
 
 func (h *Handler) limpieza(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.tmpl.RenderPage(w, "news/limpieza_secciones_fantasma.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "limpieza_secciones_fantasma", "", nil); err != nil {
 		slog.Error("Cannot render news template", "error", err)
 	}
 }
 
 func (h *Handler) encuestaConformidad(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.tmpl.RenderPage(w, "news/encuesta_conformidad.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "encuesta_conformidad", "", nil); err != nil {
 		slog.Error("Cannot render survey news template", "error", err)
 	}
 }

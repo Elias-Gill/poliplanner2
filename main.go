@@ -80,7 +80,7 @@ func main() {
 	})
 
 	// Setup http routers
-	r, err := routes.InitRouters(servs, cfg)
+	r, err := routes.Init(servs, cfg)
 	if err != nil {
 		slog.Error("Cannot initialize chi router", "error", err)
 		os.Exit(1)
