@@ -19,8 +19,34 @@ import (
 // excelVersionsLimit caps how many versions are listed per source type.
 const excelVersionsLimit = 8
 
+type excelListPageData struct {
+	Versions []*excelModel.SheetVersion
+	LastSync *time.Time
+	IsLab    bool
+}
+
+type courseOfferingHistoryPageData struct {
+	Careers []*academicModel.Career
+}
+
+type subjectsSelectData struct {
+	Subjects []academicModel.CurriculumSubjectItem
+}
+
+type timelineData struct {
+	History []academicModel.CourseHistoryEntry
+}
+
+type teacherHistoryPageData struct {
+	Teachers []academicModel.Teacher
+}
+
+type teacherTimelineData struct {
+	History []academicModel.TeacherHistoricEntry
+}
+
 type Handler struct {
-	tmpl              *render.TemplateManager
+	tmpl              *render.HTMLRenderer
 	careerService     *academicSrv.CareerService
 	curriculumService *academicSrv.CurriculumService
 	courseService     *academicSrv.CourseService
@@ -30,7 +56,6 @@ type Handler struct {
 }
 
 func NewHandler(
-	tmpl *render.TemplateManager,
 	careerSrv *academicSrv.CareerService,
 	currSrv *academicSrv.CurriculumService,
 	courseSrv *academicSrv.CourseService,
@@ -38,8 +63,30 @@ func NewHandler(
 	excelService *excelSrv.ExcelService,
 	syncService *excelSrv.SyncService,
 ) *Handler {
+	r := render.New()
+	r.MustRegister("index", render.Options{Files: []string{"pages/tools/index.html"}})
+	r.MustRegister("calculator", render.Options{Files: []string{"pages/tools/calculator.html"}})
+	r.MustRegister("interactive_graph", render.Options{Files: []string{"pages/tools/interactive_graph.html"}})
+	r.MustRegister("excel_list", render.Options{Files: []string{"pages/tools/excel_list.html"}})
+	r.MustRegister("course_offering_history", render.Options{
+		Files: []string{
+			"pages/tools/course_offering_history.html",
+			"pages/tools/fragments/subjects_select.html",
+			"pages/tools/fragments/timeline.html",
+			"pages/tools/fragments/course_offering_card_fragment.html",
+		},
+	})
+	r.MustRegister("teacher_history", render.Options{
+		Files: []string{
+			"pages/tools/teacher_history.html",
+			"pages/tools/fragments/teachers_select.html",
+			"pages/tools/fragments/teacher_timeline.html",
+			"pages/tools/fragments/course_offering_card_fragment.html",
+		},
+	})
+
 	return &Handler{
-		tmpl:              tmpl,
+		tmpl:              r,
 		careerService:     careerSrv,
 		curriculumService: currSrv,
 		courseService:     courseSrv,
@@ -49,7 +96,7 @@ func NewHandler(
 	}
 }
 
-func (h *Handler) Routes() chi.Router {
+func (h *Handler) Route() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/", h.index)
@@ -73,22 +120,19 @@ func (h *Handler) Routes() chi.Router {
 // ======================================
 
 func (h *Handler) index(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	if err := h.tmpl.RenderPage(w, "tools/index.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "index", "", nil); err != nil {
 		slog.Error("Cannot render index tools template", "error", err)
 	}
 }
 
 func (h *Handler) calculator(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	if err := h.tmpl.RenderPage(w, "tools/calculator.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "calculator", "", nil); err != nil {
 		slog.Error("Cannot render calculator template", "error", err)
 	}
 }
 
 func (h *Handler) interactiveGraph(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-	if err := h.tmpl.RenderPage(w, "tools/interactive_graph.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "interactive_graph", "", nil); err != nil {
 		slog.Error("Cannot render interactive_graph template", "error", err)
 	}
 }
@@ -110,14 +154,13 @@ func (h *Handler) excelList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"Versions": versions,
-		"LastSync": state.LastSearchAt,
-		"IsLab":    kind == excelModel.SourceTypeLab,
+	data := excelListPageData{
+		Versions: versions,
+		LastSync: state.LastSearchAt,
+		IsLab:    kind == excelModel.SourceTypeLab,
 	}
 
-	w.Header().Set("Content-Type", "text/html")
-	if err := h.tmpl.RenderPage(w, "tools/excel_list.html", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "excel_list", "", data); err != nil {
 		slog.Error("Cannot render excel_list template", "error", err)
 	}
 }
@@ -140,12 +183,11 @@ func (h *Handler) courseOfferingHistory(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	data := map[string]any{
-		"Careers": careers,
+	data := courseOfferingHistoryPageData{
+		Careers: careers,
 	}
 
-	w.Header().Set("Content-Type", "text/html")
-	if err := h.tmpl.RenderPage(w, "tools/course_offering_history.html", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "course_offering_history", "", data); err != nil {
 		slog.Error("Cannot render course_offering_history template", "error", err)
 	}
 }
@@ -165,12 +207,12 @@ func (h *Handler) listSubjects(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"Subjects": curriculum.Subjects,
+	data := subjectsSelectData{
+		Subjects: curriculum.Subjects,
 	}
 
-	if err := h.tmpl.RenderPartial(w, "tools/course_offering_history.html", "subjects_select", data); err != nil {
-		slog.Error("cannot render subjects select partial", "error", err)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "course_offering_history", "fragments/subjects_select", data); err != nil {
+		slog.Error("cannot render subjects select fragment", "error", err)
 	}
 }
 
@@ -189,12 +231,12 @@ func (h *Handler) getTimeline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"History": history,
+	data := timelineData{
+		History: history,
 	}
 
-	if err := h.tmpl.RenderPartial(w, "tools/course_offering_history.html", "timeline", data); err != nil {
-		slog.Error("cannot render timeline partial", "error", err)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "course_offering_history", "fragments/timeline", data); err != nil {
+		slog.Error("cannot render timeline fragment", "error", err)
 	}
 }
 
@@ -209,12 +251,11 @@ func (h *Handler) teacherHistory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"Teachers": teachers,
+	data := teacherHistoryPageData{
+		Teachers: teachers,
 	}
 
-	w.Header().Set("Content-Type", "text/html")
-	if err := h.tmpl.RenderPage(w, "tools/teacher_history.html", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "teacher_history", "", data); err != nil {
 		slog.Error("Cannot render teacher_history template", "error", err)
 	}
 }
@@ -238,11 +279,11 @@ func (h *Handler) getTeacherTimeline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"History": view,
+	data := teacherTimelineData{
+		History: view,
 	}
 
-	if err := h.tmpl.RenderPartial(w, "tools/teacher_history.html", "teacher_timeline", data); err != nil {
-		slog.Error("cannot render teacher timeline partial", "error", err)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "teacher_history", "fragments/teacher_timeline", data); err != nil {
+		slog.Error("cannot render teacher timeline fragment", "error", err)
 	}
 }

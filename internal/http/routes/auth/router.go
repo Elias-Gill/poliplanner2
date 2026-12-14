@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"strings"
 
-	utils "github.com/elias-gill/poliplanner2/internal/http"
 	"github.com/elias-gill/poliplanner2/internal/http/cookie"
 	authModel "github.com/elias-gill/poliplanner2/internal/model/auth"
 	userModel "github.com/elias-gill/poliplanner2/internal/model/user"
@@ -18,7 +17,7 @@ import (
 )
 
 type Handler struct {
-	tmpl         *render.TemplateManager
+	tmpl         *render.HTMLRenderer
 	userService  *userService.UserService
 	authService  *auth.SessionService
 	emailService *email.EmailSender
@@ -26,12 +25,31 @@ type Handler struct {
 }
 
 func NewHandler(
-	tmpl *render.TemplateManager,
 	userService *userService.UserService,
 	authService *auth.SessionService,
 	emailService *email.EmailSender,
 	secureHTTP bool,
 ) *Handler {
+	tmpl := render.New()
+
+	tmpl.MustRegister("500", render.Options{Files: []string{"pages/500.html"}})
+	tmpl.MustRegister("bad_form", render.Options{Files: []string{"pages/bad_form.html"}})
+	tmpl.MustRegister("permission_denied", render.Options{Files: []string{"pages/permission_denied.html"}})
+	tmpl.MustRegister("landing", render.Options{
+		Layout: "layouts/landing_layout.html",
+		Files:  []string{"pages/landing.html"},
+	})
+
+	authFiles := []string{
+		"pages/auth/fragments/alert.html",
+		"pages/auth/fragments/auth_heading.html",
+		"pages/auth/fragments/auth_ornaments.html",
+	}
+	tmpl.MustRegister("login", render.Options{Files: append([]string{"pages/auth/login.html"}, authFiles...)})
+	tmpl.MustRegister("signup", render.Options{Files: append([]string{"pages/auth/signup.html"}, authFiles...)})
+	tmpl.MustRegister("password_recovery", render.Options{Files: append([]string{"pages/auth/password-recovery.html"}, authFiles...)})
+	tmpl.MustRegister("password_recovery_commit", render.Options{Files: append([]string{"pages/auth/password-recovery-commit.html"}, authFiles...)})
+
 	return &Handler{
 		tmpl:         tmpl,
 		userService:  userService,
@@ -41,28 +59,51 @@ func NewHandler(
 	}
 }
 
-func (h *Handler) Routes() chi.Router {
+type loginPageData struct {
+	Redirect string
+	Error    string
+	Success  string
+	Username string
+}
+
+type signupPageData struct {
+	Username string
+	Email    string
+	Error    string
+	Success  string
+}
+
+type passwordRecoveryPageData struct {
+	Error   string
+	Success string
+	Email   string
+}
+
+type passwordRecoveryCommitPageData struct {
+	Token   string
+	Error   string
+	Success string
+}
+
+func (h *Handler) Route() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/", h.homePage)
 
 	r.Get("/500", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html")
-		if err := h.tmpl.RenderPage(w, "500.html", nil); err != nil {
+		if err := h.tmpl.Render(w, r, http.StatusOK, "500", "", nil); err != nil {
 			slog.Error("Cannot render 500 template", "error", err)
 		}
 	})
 
 	r.Get("/bad_form", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html")
-		if err := h.tmpl.RenderPage(w, "bad_form.html", nil); err != nil {
+		if err := h.tmpl.Render(w, r, http.StatusOK, "bad_form", "", nil); err != nil {
 			slog.Error("Cannot render bad_form template", "error", err)
 		}
 	})
 
 	r.Get("/permission_denied", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html")
-		if err := h.tmpl.RenderPage(w, "permission_denied.html", nil); err != nil {
+		if err := h.tmpl.Render(w, r, http.StatusOK, "permission_denied", "", nil); err != nil {
 			slog.Error("Cannot render permission_denied template", "error", err)
 		}
 	})
@@ -92,25 +133,24 @@ func (h *Handler) Routes() chi.Router {
 func (h *Handler) homePage(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie(cookie.SessionIDCookie); err == nil {
 		if _, err := h.authService.ValidateSession(r.Context(), authModel.SessionID(c.Value)); err == nil {
-			utils.Redirect(w, r, "/dashboard")
+			render.Redirect(w, r, "/dashboard")
 			return
 		}
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.tmpl.RenderPage(w, "landing.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "landing", "", nil); err != nil {
 		slog.Error("Cannot render landing template", "error", err)
 	}
 }
 
 func (h *Handler) loginPage(w http.ResponseWriter, r *http.Request) {
-	data := map[string]any{
-		"Redirect": r.URL.Query().Get("redirect"),
-		"Error":    "",
-		"Username": "",
+	data := loginPageData{
+		Redirect: r.URL.Query().Get("redirect"),
+		Error:    "",
+		Username: "",
 	}
 
-	if err := h.tmpl.RenderPage(w, "auth/login.html", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "login", "", data); err != nil {
 		slog.Error("Cannot render login template", "error", err)
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 	}
@@ -132,36 +172,45 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 
 	session, err := h.authService.Login(r.Context(), username, password)
 	if err != nil {
-		data := map[string]any{
-			"Redirect": redirect,
-			"Username": username,
-			"Error":    "Usuario o contraseña incorrectos",
+		data := loginPageData{
+			Redirect: redirect,
+			Username: username,
+			Error:    "Usuario o contraseña incorrectos",
 		}
-		h.tmpl.RenderPage(w, "auth/login.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "login", "", data); err != nil {
+			slog.Error("Cannot render login template", "error", err)
+		}
 		return
 	}
 
 	// Successful login
 	cookie.SetSessionCookie(w, session.ID, h.secureHTTP)
-	utils.Redirect(w, r, redirect)
+	render.Redirect(w, r, redirect)
 }
 
 func (h *Handler) signupPage(w http.ResponseWriter, r *http.Request) {
-	data := map[string]any{
-		"Username": "",
-		"Email":    "",
-		"Error":    "",
-		"Success":  "",
+	data := signupPageData{
+		Username: "",
+		Email:    "",
+		Error:    "",
+		Success:  "",
 	}
-	h.tmpl.RenderPage(w, "auth/signup.html", data)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "signup", "", data); err != nil {
+		slog.Error("Cannot render signup template", "error", err)
+	}
 }
 
 func (h *Handler) signup(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
-		data := map[string]any{
-			"Error": "Error al procesar el formulario",
+		data := signupPageData{
+			Error: "Error al procesar el formulario",
 		}
-		h.tmpl.RenderPage(w, "auth/signup.html", data)
+
+		err := h.tmpl.Render(w, r, http.StatusOK, "signup", "", data)
+		if err != nil {
+			slog.Error("Cannot render signup template", "error", err)
+		}
+
 		return
 	}
 
@@ -173,12 +222,14 @@ func (h *Handler) signup(w http.ResponseWriter, r *http.Request) {
 	confirm := strings.TrimSpace(r.Form.Get("confirm_password"))
 
 	if password != confirm {
-		data := map[string]any{
-			"Username": username,
-			"Email":    email,
-			"Error":    "Las contraseñas no coinciden",
+		data := signupPageData{
+			Username: username,
+			Email:    email,
+			Error:    "Las contraseñas no coinciden",
 		}
-		h.tmpl.RenderPage(w, "auth/signup.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "signup", "", data); err != nil {
+			slog.Error("Cannot render signup template", "error", err)
+		}
 		return
 	}
 
@@ -193,41 +244,50 @@ func (h *Handler) signup(w http.ResponseWriter, r *http.Request) {
 			msg = "Ocurrió un error inesperado"
 		}
 
-		data := map[string]any{
-			"Username": username,
-			"Email":    email,
-			"Error":    msg,
+		data := signupPageData{
+			Username: username,
+			Email:    email,
+			Error:    msg,
 		}
-		h.tmpl.RenderPage(w, "auth/signup.html", data)
+
+		err := h.tmpl.Render(w, r, http.StatusOK, "signup", "", data)
+		if err != nil {
+			slog.Error("Cannot render signup template", "error", err)
+		}
+
 		return
 	}
 
-	data := map[string]any{
-		"Success": "¡Cuenta creada correctamente! Ya puedes iniciar sesión.",
+	data := signupPageData{
+		Success: "¡Cuenta creada correctamente! Ya puedes iniciar sesión.",
 	}
-	h.tmpl.RenderPage(w, "auth/signup.html", data)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "signup", "", data); err != nil {
+		slog.Error("Cannot render signup template", "error", err)
+	}
 }
 
 func (h *Handler) passwordRecoveryPage(w http.ResponseWriter, r *http.Request) {
-	data := map[string]any{
-		"Error":   "",
-		"Success": "",
-		"Email":   "",
+	data := passwordRecoveryPageData{
+		Error:   "",
+		Success: "",
+		Email:   "",
 	}
-	err := h.tmpl.RenderPage(w, "auth/password-recovery.html", data)
+	err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery", "", data)
 	if err != nil {
 		slog.Error("Cannot load recovery template", "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 	}
 }
 
 func (h *Handler) passwordRecovery(w http.ResponseWriter, r *http.Request) {
 	if err := r.ParseForm(); err != nil {
-		data := map[string]any{
-			"Error": "Error al procesar el formulario",
-			"Email": r.Form.Get("email"),
+		data := passwordRecoveryPageData{
+			Error: "Error al procesar el formulario",
+			Email: r.Form.Get("email"),
 		}
-		h.tmpl.RenderPage(w, "auth/password-recovery.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery", "", data); err != nil {
+			slog.Error("Cannot render recovery template", "error", err)
+		}
 		return
 	}
 
@@ -241,72 +301,86 @@ func (h *Handler) passwordRecovery(w http.ResponseWriter, r *http.Request) {
 			msg = "Ocurrió un error al procesar tu solicitud. Inténtalo nuevamente."
 		}
 
-		data := map[string]any{
-			"Error": msg,
-			"Email": email,
+		data := passwordRecoveryPageData{
+			Error: msg,
+			Email: email,
 		}
-		h.tmpl.RenderPage(w, "auth/password-recovery.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery", "", data); err != nil {
+			slog.Error("Cannot render recovery template", "error", err)
+		}
 		return
 	}
 
 	if token == "" {
-		data := map[string]any{
-			"Success": "Si el correo existe, te hemos enviado un enlace de recuperación.",
-			"Email":   email,
+		data := passwordRecoveryPageData{
+			Success: "Si el correo existe, te hemos enviado un enlace de recuperación.",
+			Email:   email,
 		}
-		h.tmpl.RenderPage(w, "aut/password-recovery.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery", "", data); err != nil {
+			slog.Error("Cannot render recovery template", "error", err)
+		}
 		return
 	}
 
 	if err := h.emailService.SendRecoveryEmail(email, token); err != nil {
 		slog.Error("Failed to send recovery email", "error", err)
-		data := map[string]any{
-			"Error": "Hubo un problema al enviar el correo. Por favor intenta nuevamente más tarde.",
-			"Email": email,
+		data := passwordRecoveryPageData{
+			Error: "Hubo un problema al enviar el correo. Por favor intenta nuevamente más tarde.",
+			Email: email,
 		}
-		h.tmpl.RenderPage(w, "auth/password-recovery.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery", "", data); err != nil {
+			slog.Error("Cannot render recovery template", "error", err)
+		}
 		return
 	}
 
-	data := map[string]any{
-		"Success": "Si el correo existe, te hemos enviado un enlace de recuperación.",
-		"Email":   email,
+	data := passwordRecoveryPageData{
+		Success: "Si el correo existe, te hemos enviado un enlace de recuperación.",
+		Email:   email,
 	}
-	h.tmpl.RenderPage(w, "auth/password-recovery.html", data)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery", "", data); err != nil {
+		slog.Error("Cannot render recovery template", "error", err)
+	}
 }
 
 func (h *Handler) passwordRecoveryCommitPage(w http.ResponseWriter, r *http.Request) {
 	token := chi.URLParam(r, "token")
 	if token == "" {
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 		return
 	}
 
-	data := map[string]any{
-		"Token":   token,
-		"Error":   "",
-		"Success": "",
+	data := passwordRecoveryCommitPageData{
+		Token:   token,
+		Error:   "",
+		Success: "",
 	}
-	h.tmpl.RenderPage(w, "auth/password-recovery-commit.html", data)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery_commit", "", data); err != nil {
+		slog.Error("Cannot render password recovery commit template", "error", err)
+	}
 }
 
 func (h *Handler) passwordRecoveryCommit(w http.ResponseWriter, r *http.Request) {
 	token := chi.URLParam(r, "token")
 	if token == "" {
-		data := map[string]any{
-			"Token": token,
-			"Error": "Token inválido",
+		data := passwordRecoveryCommitPageData{
+			Token: token,
+			Error: "Token inválido",
 		}
-		h.tmpl.RenderPage(w, "auth/password-recovery-commit.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery_commit", "", data); err != nil {
+			slog.Error("Cannot render password recovery commit template", "error", err)
+		}
 		return
 	}
 
 	if err := r.ParseForm(); err != nil {
-		data := map[string]any{
-			"Token": token,
-			"Error": "Error al procesar el formulario",
+		data := passwordRecoveryCommitPageData{
+			Token: token,
+			Error: "Error al procesar el formulario",
 		}
-		h.tmpl.RenderPage(w, "auth/password-recovery-commit.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery_commit", "", data); err != nil {
+			slog.Error("Cannot render password recovery commit template", "error", err)
+		}
 		return
 	}
 
@@ -315,11 +389,13 @@ func (h *Handler) passwordRecoveryCommit(w http.ResponseWriter, r *http.Request)
 	confirm := strings.TrimSpace(r.Form.Get("confirm_password"))
 
 	if password != confirm {
-		data := map[string]any{
-			"Token": token,
-			"Error": "Las contraseñas no coinciden",
+		data := passwordRecoveryCommitPageData{
+			Token: token,
+			Error: "Las contraseñas no coinciden",
 		}
-		h.tmpl.RenderPage(w, "auth/password-recovery-commit.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery_commit", "", data); err != nil {
+			slog.Error("Cannot render password recovery commit template", "error", err)
+		}
 		return
 	}
 
@@ -335,17 +411,21 @@ func (h *Handler) passwordRecoveryCommit(w http.ResponseWriter, r *http.Request)
 			msg = "No se pudo actualizar la contraseña"
 		}
 
-		data := map[string]any{
-			"Token": token,
-			"Error": msg,
+		data := passwordRecoveryCommitPageData{
+			Token: token,
+			Error: msg,
 		}
-		h.tmpl.RenderPage(w, "auth/password-recovery-commit.html", data)
+		if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery_commit", "", data); err != nil {
+			slog.Error("Cannot render password recovery commit template", "error", err)
+		}
 		return
 	}
 
-	data := map[string]any{
-		"Token":   token,
-		"Success": "¡Contraseña actualizada correctamente! Ya puedes iniciar sesión.",
+	data := passwordRecoveryCommitPageData{
+		Token:   token,
+		Success: "¡Contraseña actualizada correctamente! Ya puedes iniciar sesión.",
 	}
-	h.tmpl.RenderPage(w, "auth/password-recovery-commit.html", data)
+	if err := h.tmpl.Render(w, r, http.StatusOK, "password_recovery_commit", "", data); err != nil {
+		slog.Error("Cannot render password recovery commit template", "error", err)
+	}
 }

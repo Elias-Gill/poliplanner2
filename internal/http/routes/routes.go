@@ -1,15 +1,12 @@
 package routes
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/elias-gill/poliplanner2/internal/config"
 	services "github.com/elias-gill/poliplanner2/internal/service"
 
 	"github.com/go-chi/chi/v5"
-
-	render "github.com/elias-gill/poliplanner2/internal/render/html"
 
 	"github.com/elias-gill/poliplanner2/internal/http/middleware"
 	"github.com/elias-gill/poliplanner2/internal/http/routes/auth"
@@ -22,43 +19,35 @@ import (
 	"github.com/elias-gill/poliplanner2/internal/http/routes/user"
 )
 
-// initRouter builds, configs middlewares, and maps all the routes for the application.
-func InitRouters(srvs *services.AppServices, cfg *config.Config) (chi.Router, error) {
-	// Start template manager
-	tmplManager, err := render.NewTemplateManager(cfg.Paths.TemplatesDir)
-	if err != nil {
-		return nil, fmt.Errorf("Error al cargar las plantillas: %w", err)
-	}
-
+// Init builds, configs middlewares, and maps all the routes for the application.
+func Init(srvs *services.AppServices, cfg *config.Config) (chi.Router, error) {
 	r := chi.NewRouter()
-
-	// Register middlewares
 	r.Use(middleware.HeadAsGet)
-	r.Use(middleware.NewSessionMiddleware(srvs.SessionService))
 
-	r.Mount("/", auth.NewHandler(tmplManager, srvs.UserService, srvs.SessionService, srvs.EmailService, cfg.Security.SecureHTTP).Routes())
-
-	r.Mount("/dashboard", dashboard.NewHandler(tmplManager, srvs.ScheduleService, srvs.AgendaService, srvs.CourseService, srvs.ExcelService, cfg.Security.SecureHTTP).Routes())
-
-	r.Mount("/schedule", schedules.NewHandler(
-		tmplManager,
-		srvs.ScheduleService,
-		srvs.CareerService,
-		srvs.CourseService,
-		srvs.CurriculumService,
+	r.Mount("/", auth.NewHandler(
+		srvs.UserService,
+		srvs.SessionService,
+		srvs.EmailService,
 		cfg.Security.SecureHTTP,
-	).Routes())
+	).Route())
 
-	r.Mount("/user", user.NewHandler(tmplManager, srvs.SessionService).Routes())
-
-	// Misc routers
-	r.Mount("/tools", tools.NewHandler(tmplManager, srvs.CareerService, srvs.CurriculumService, srvs.CourseService, srvs.TeacherService, srvs.ExcelService, srvs.SyncService).Routes())
-	r.Mount("/guides", guides.NewHandler(tmplManager).Routes())
-
-	r.Mount("/news", news.NewHandler(tmplManager).Routes())
-
-	// Admin routers
-	r.Mount("/excel", excel.NewHandler(tmplManager, srvs.ExcelService, srvs.SyncService, cfg.Security.UpdateKey, cfg.Excel.ScraperTimeout).Routes())
+	// Misc routes
+	r.Mount("/tools", tools.NewHandler(
+		srvs.CareerService,
+		srvs.CurriculumService,
+		srvs.CourseService,
+		srvs.TeacherService,
+		srvs.ExcelService,
+		srvs.SyncService,
+	).Route())
+	r.Mount("/excel", excel.NewHandler(
+		srvs.ExcelService,
+		srvs.SyncService,
+		cfg.Security.UpdateKey,
+		cfg.Excel.ScraperTimeout,
+	).Route())
+	r.Mount("/guides", guides.NewHandler().Route())
+	r.Mount("/news", news.NewHandler().Route())
 
 	// Static files and assets mapping
 	staticDir := http.Dir(cfg.Paths.AssetsDir)
@@ -69,8 +58,31 @@ func InitRouters(srvs *services.AppServices, cfg *config.Config) (chi.Router, er
 	r.Handle("/favicon.ico", http.FileServer(staticDir))
 	r.Handle("/googleb33441bbb10c2850.html", http.FileServer(staticDir))
 
+	// Protected routes
+	r.Group(func(r chi.Router) {
+		r.Use(middleware.NewSessionMiddleware(srvs.SessionService))
+
+		r.Mount("/schedule", schedules.NewHandler(
+			srvs.ScheduleService,
+			srvs.CareerService,
+			srvs.CourseService,
+			srvs.CurriculumService,
+			cfg.Security.SecureHTTP,
+		).Route())
+
+		r.Mount("/user", user.NewHandler(srvs.SessionService).Route())
+
+		r.Mount("/dashboard", dashboard.NewHandler(
+			srvs.ScheduleService,
+			srvs.AgendaService,
+			srvs.CourseService,
+			srvs.ExcelService,
+			cfg.Security.SecureHTTP,
+		).Route())
+	})
+
 	// Fallback 404 handler
-	r.NotFound(NotFound(tmplManager))
+	r.NotFound(NotFound())
 
 	return r, nil
 }

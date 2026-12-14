@@ -23,7 +23,7 @@ import (
 
 // Handler handles HTTP requests related to the student dashboard.
 type Handler struct {
-	tmpl            *render.TemplateManager
+	tmpl            *render.HTMLRenderer
 	scheduleService *schedule.ScheduleService
 	agendaService   *agendaSrv.AgendaService
 	planService     *academic.CourseService
@@ -33,13 +33,27 @@ type Handler struct {
 
 // NewHandler constructs a new Handler instance.
 func NewHandler(
-	tmpl *render.TemplateManager,
 	scheduleService *schedule.ScheduleService,
 	agendaService *agendaSrv.AgendaService,
 	planService *academic.CourseService,
 	excelService *excelSrv.ExcelService,
 	secureHTTP bool,
 ) *Handler {
+	tmpl := render.New()
+	tmpl.MustRegister("index", render.Options{
+		Files: []string{
+			"pages/dashboard/index.html",
+			"pages/dashboard/fragments/schedule_content.html",
+			"pages/dashboard/fragments/schedule_week.html",
+			"pages/dashboard/fragments/schedule_labs.html",
+			"pages/dashboard/fragments/schedule_tasks.html",
+			"pages/dashboard/fragments/agenda_list.html",
+			"pages/dashboard/fragments/schedule_calendar.html",
+			"pages/dashboard/fragments/schedule_exams.html",
+			"pages/dashboard/fragments/schedule_sections.html",
+		},
+	})
+
 	return &Handler{
 		tmpl:            tmpl,
 		scheduleService: scheduleService,
@@ -50,8 +64,8 @@ func NewHandler(
 	}
 }
 
-// Routes sets up the HTTP router for the dashboard endpoints.
-func (h *Handler) Routes() chi.Router {
+// Route sets up the HTTP router for the dashboard endpoints.
+func (h *Handler) Route() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/", h.dashboard)
@@ -64,19 +78,19 @@ func (h *Handler) Routes() chi.Router {
 	return r
 }
 
-// DashboardPageData carries all the data required to render the main dashboard view.
-type DashboardPageData struct {
+// dashboardPageData carries all the data required to render the main dashboard view.
+type dashboardPageData struct {
 	Schedules     []scheduleModel.ScheduleSummaryView
 	SelectedID    int64
-	ActiveContent *DashboardContentData
+	ActiveContent *dashboardContentData
 
 	// Latest successfully parsed Excel sources, for the transparency notice.
 	ScheduleVersion *excelModel.SheetVersion
 	LabVersion      *excelModel.SheetVersion
 }
 
-// DashboardContentData combines the active schedule with its agenda events.
-type DashboardContentData struct {
+// dashboardContentData combines the active schedule with its agenda events.
+type dashboardContentData struct {
 	*scheduleModel.StudentScheduleView
 	Agenda agendaModel.PanelView
 }
@@ -91,7 +105,7 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 	if idQuery := r.URL.Query().Get("id"); idQuery != "" && r.Header.Get("HX-Request") == "true" {
 		scheduleID, err := strconv.ParseInt(idQuery, 10, 64)
 		if err != nil {
-			utils.Redirect(w, r, "/404")
+			render.Redirect(w, r, "/404")
 			return
 		}
 
@@ -103,7 +117,7 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 
 		cookie.SetLatestScheduleCookie(w, scheduleModel.ScheduleID(scheduleID), h.secureHTTP)
 
-		err = h.tmpl.RenderPartial(w, "dashboard/index.html", "dashboard/schedule_content", content)
+		err = h.tmpl.Render(w, r, http.StatusOK, "index", "fragments/schedule_content", content)
 		if err != nil {
 			slog.Error("Failed to render HTMX schedule partial", "scheduleID", scheduleID, "error", err)
 		}
@@ -114,11 +128,11 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 	userSchedules, err := h.scheduleService.ListUserSchedules(ctx, userID)
 	if err != nil {
 		slog.Error("Failed to fetch user schedules", "userID", userID, "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 		return
 	}
 
-	data := DashboardPageData{
+	data := dashboardPageData{
 		Schedules: userSchedules,
 	}
 
@@ -159,7 +173,7 @@ func (h *Handler) dashboard(w http.ResponseWriter, r *http.Request) {
 		data.ActiveContent = content
 	}
 
-	err = h.tmpl.RenderPage(w, "dashboard/index.html", data)
+	err = h.tmpl.Render(w, r, http.StatusOK, "index", "", data)
 	if err != nil {
 		slog.Error("Failed to render dashboard page", "userID", userID, "error", err)
 	}
@@ -183,13 +197,13 @@ func (h *Handler) dashboardSchedule(w http.ResponseWriter, r *http.Request) {
 
 	cookie.SetLatestScheduleCookie(w, scheduleID, h.secureHTTP)
 
-	err = h.tmpl.RenderPartial(w, "dashboard/index.html", "dashboard/schedule_content", content)
+	err = h.tmpl.Render(w, r, http.StatusOK, "index", "fragments/schedule_content", content)
 	if err != nil {
 		slog.Error("Failed to render schedule partial fragment", "scheduleID", scheduleID, "error", err)
 	}
 }
 
-func (h *Handler) loadContent(ctx context.Context, userID user.UserID, scheduleID scheduleModel.ScheduleID) (*DashboardContentData, error) {
+func (h *Handler) loadContent(ctx context.Context, userID user.UserID, scheduleID scheduleModel.ScheduleID) (*dashboardContentData, error) {
 	details, err := h.scheduleService.GetScheduleOverview(ctx, userID, scheduleID)
 	if err != nil {
 		return nil, err
@@ -200,7 +214,7 @@ func (h *Handler) loadContent(ctx context.Context, userID user.UserID, scheduleI
 		return nil, err
 	}
 
-	return &DashboardContentData{
+	return &dashboardContentData{
 		StudentScheduleView: details,
 		Agenda:              panel,
 	}, nil
@@ -226,7 +240,7 @@ func (h *Handler) saveAgendaEvent(w http.ResponseWriter, r *http.Request) {
 	if eventIDValue != "" && eventIDValue != "0" {
 		eventID, err := strconv.ParseInt(eventIDValue, 10, 64)
 		if err != nil || eventID <= 0 {
-			utils.Redirect(w, r, "/404")
+			render.Redirect(w, r, "/404")
 			return
 		}
 
@@ -313,8 +327,7 @@ func (h *Handler) renderAgendaList(w http.ResponseWriter, r *http.Request, userI
 	}
 
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.tmpl.RenderPartial(w, "dashboard/index.html", "dashboard/agenda_list", panel); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "index", "fragments/agenda_list", panel); err != nil {
 		slog.Error("Failed to render agenda list", "scheduleID", scheduleID, "error", err)
 	}
 }
@@ -326,26 +339,26 @@ func (h *Handler) handleAgendaMutationError(w http.ResponseWriter, r *http.Reque
 	case errors.Is(err, agendaModel.ErrInvalidDate):
 		h.renderAgendaList(w, r, userID, scheduleID, "La fecha es obligatoria y debe ser válida.")
 	case errors.Is(err, agendaSrv.ErrNotFound):
-		utils.Redirect(w, r, "/404")
+		render.Redirect(w, r, "/404")
 	case errors.Is(err, agendaSrv.ErrPermissionDenied):
-		utils.Redirect(w, r, "/permission_denied")
+		render.Redirect(w, r, "/permission_denied")
 	default:
 		slog.Error("Agenda mutation failed", "scheduleID", scheduleID, "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 	}
 }
 
-// handleOverviewError logs errors and triggers appropriate HTMX redirects using utils.Redirect.
+// handleOverviewError logs errors and triggers appropriate HTMX redirects.
 func (h *Handler) handleOverviewError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, schedule.ErrNotFound), errors.Is(err, agendaSrv.ErrNotFound):
-		utils.Redirect(w, r, "/404")
+		render.Redirect(w, r, "/404")
 
 	case errors.Is(err, schedule.ErrPermissionDenied), errors.Is(err, agendaSrv.ErrPermissionDenied):
-		utils.Redirect(w, r, "/permission_denied")
+		render.Redirect(w, r, "/permission_denied")
 
 	default:
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 	}
 }
 
@@ -353,7 +366,7 @@ func parseScheduleID(w http.ResponseWriter, r *http.Request) (scheduleModel.Sche
 	idStr := chi.URLParam(r, "id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil || id <= 0 {
-		utils.Redirect(w, r, "/404")
+		render.Redirect(w, r, "/404")
 		return 0, false
 	}
 	return scheduleModel.ScheduleID(id), true
@@ -363,7 +376,7 @@ func parseEventID(w http.ResponseWriter, r *http.Request) (agendaModel.EventID, 
 	idStr := chi.URLParam(r, "eventID")
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil || id <= 0 {
-		utils.Redirect(w, r, "/404")
+		render.Redirect(w, r, "/404")
 		return 0, false
 	}
 	return agendaModel.EventID(id), true

@@ -13,21 +13,23 @@ import (
 )
 
 type Handler struct {
-	tmpl *render.TemplateManager
+	tmpl *render.HTMLRenderer
 	auth *auth.SessionService
 }
 
 func NewHandler(
-	tmpl *render.TemplateManager,
 	authManager *auth.SessionService,
 ) *Handler {
+	tmpl := render.New()
+	tmpl.MustRegister("index", render.Options{Files: []string{"pages/user/index.html"}})
+
 	return &Handler{
 		tmpl: tmpl,
 		auth: authManager,
 	}
 }
 
-func (h *Handler) Routes() chi.Router {
+func (h *Handler) Route() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/", h.index)
@@ -42,15 +44,12 @@ func (h *Handler) Routes() chi.Router {
 // ======================================
 
 func (h *Handler) index(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := h.tmpl.RenderPage(w, "user/index.html", nil); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "index", "", nil); err != nil {
 		slog.Error("Cannot render user_index template", "error", err)
 	}
 }
 
 func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html")
-
 	// NOTE: user session is garanted by the session middleware to exist for
 	// protected endpoints.
 	session := utils.MustExtractUserSession(r)
@@ -59,5 +58,5 @@ func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
 	// Clear the session cookie to invalidate the session client side anyways
 	cookie.ClearSessionCookie(w)
 
-	utils.Redirect(w, r, "/login")
+	render.Redirect(w, r, "/login")
 }

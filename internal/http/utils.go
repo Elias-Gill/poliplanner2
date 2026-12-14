@@ -53,27 +53,6 @@ func extractUserSession(r *http.Request) (auth.Session, bool) {
 }
 
 // ========================================
-// =         Redirection helpers          =
-// ========================================
-
-// Makes a correct redirect if the request is from htmx or is a simple http request
-func Redirect(w http.ResponseWriter, r *http.Request, target string) {
-	if IsHtmx(r) {
-		// HTMX needs HX-Redirect header and status 200 or 204
-		w.Header().Set("HX-Redirect", target)
-		w.WriteHeader(http.StatusOK)
-		return
-	}
-
-	// Standard HTTP redirection
-	http.Redirect(w, r, target, http.StatusSeeOther)
-}
-
-func IsHtmx(r *http.Request) bool {
-	return r.Header.Get("HX-Request") == "true"
-}
-
-// ========================================
 // =          Validation helpers          =
 // ========================================
 

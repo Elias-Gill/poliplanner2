@@ -24,7 +24,7 @@ import (
 )
 
 type Handler struct {
-	tmpl              *render.TemplateManager
+	tmpl              *render.HTMLRenderer
 	scheduleService   *scheduleSrvs.ScheduleService
 	careerService     *academicSrvs.CareerService
 	courseService     *academicSrvs.CourseService
@@ -33,13 +33,21 @@ type Handler struct {
 }
 
 func NewHandler(
-	tmpl *render.TemplateManager,
 	scheduleService *scheduleSrvs.ScheduleService,
 	careerService *academicSrvs.CareerService,
 	courseService *academicSrvs.CourseService,
 	curriculumService *academicSrvs.CurriculumService,
 	secureHTTP bool,
 ) *Handler {
+	tmpl := render.New()
+	tmpl.MustRegister("index", render.Options{
+		Files: []string{
+			"pages/schedules/index.html",
+			"pages/schedules/fragments/subject_lists_fragment.html",
+			"pages/schedules/fragments/course_offerings_fragment.html",
+		},
+	})
+
 	return &Handler{
 		tmpl:              tmpl,
 		scheduleService:   scheduleService,
@@ -50,7 +58,7 @@ func NewHandler(
 	}
 }
 
-func (h *Handler) Routes() chi.Router {
+func (h *Handler) Route() chi.Router {
 	r := chi.NewRouter()
 
 	r.Get("/", h.index)
@@ -68,6 +76,25 @@ func (h *Handler) Routes() chi.Router {
 	return r
 }
 
+type scheduleIndexPageData struct {
+	Title   string
+	Careers []*academic.Career
+}
+
+type subjectListData struct {
+	CareerCode string
+	Plans      []academic.Plan
+	Levels     []int
+	Subjects   []academic.CurriculumSubjectItem
+	Semesters  []int
+}
+
+type courseOfferingsData struct {
+	Courses     []academic.CourseSummaryView
+	CareerCode  string
+	SubjectName string
+}
+
 // ======================================
 // =           HTTP Handlers            =
 // ======================================
@@ -79,18 +106,18 @@ func (h *Handler) index(w http.ResponseWriter, r *http.Request) {
 	careers, err := h.careerService.ListCareers(ctx)
 	if err != nil {
 		slog.Error("cannot list careers for index schedule page", "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 		return
 	}
 
-	data := map[string]any{
-		"Title":   "Crear Horario",
-		"Careers": careers,
+	data := scheduleIndexPageData{
+		Title:   "Crear Horario",
+		Careers: careers,
 	}
 
-	if err := h.tmpl.RenderPage(w, "schedules/index.html", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "index", "", data); err != nil {
 		slog.Error("cannot render schedule index page", "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 	}
 }
 
@@ -113,23 +140,21 @@ func (h *Handler) listCurriculum(w http.ResponseWriter, r *http.Request) {
 	curriculum, err := h.curriculumService.GetCurriculum(ctx, academic.CareerID(careerID))
 	if err != nil {
 		slog.Error("cannot retrieve curriculum subjects", "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 		return
 	}
 
-	data := map[string]any{
-		"CareerCode": careerCode,
-		"Plans":      curriculum.Plans,
-		"Levels":     curriculum.Levels,
-		"Subjects":   curriculum.Subjects,
-		"Semesters":  curriculum.Semesters,
+	data := subjectListData{
+		CareerCode: careerCode,
+		Plans:      curriculum.Plans,
+		Levels:     curriculum.Levels,
+		Subjects:   curriculum.Subjects,
+		Semesters:  curriculum.Semesters,
 	}
 
-	// FIX: cuando renderizo el partial, deberia de redirigir a la pagina principal de la que
-	// deberia de salir
-	if err := h.tmpl.RenderPartial(w, "schedules/index.html", "subjects_list", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "index", "fragments/subject_lists_fragment", data); err != nil {
 		slog.Error("cannot render subjects list partial", "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 	}
 }
 
@@ -156,13 +181,13 @@ func (h *Handler) listOffering(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data := map[string]any{
-		"Courses":     courses,
-		"CareerCode":  careerCode,
-		"SubjectName": subjectName,
+	data := courseOfferingsData{
+		Courses:     courses,
+		CareerCode:  careerCode,
+		SubjectName: subjectName,
 	}
 
-	if err := h.tmpl.RenderPartial(w, "schedules/index.html", "course_offerings", data); err != nil {
+	if err := h.tmpl.Render(w, r, http.StatusOK, "index", "fragments/course_offerings_fragment", data); err != nil {
 		slog.Error("cannot render course offerings partial", "error", err)
 		http.Error(w, "Error al renderizar la plantilla", http.StatusInternalServerError)
 	}
@@ -176,29 +201,25 @@ type selectedItem struct {
 func (h *Handler) saveSchedule(w http.ResponseWriter, r *http.Request) {
 	userID := utils.MustExtractUserID(r)
 	if userID == 0 {
-		w.Header().Set("HX-Redirect", "/login")
-		utils.Redirect(w, r, "/login")
+		render.Redirect(w, r, "/login")
 		return
 	}
 
 	if err := r.ParseForm(); err != nil {
-		w.Header().Set("HX-Redirect", "/bad_form")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
 	// 1. Read form fields
 	title, err := utils.RequiredString(r.Form.Get("title"))
 	if err != nil {
-		w.Header().Set("HX-Redirect", "/bad_form")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
 	jsonItems := r.Form.Get("selected_items_json")
 	if jsonItems == "" {
-		w.Header().Set("HX-Redirect", "/bad_form")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
@@ -206,8 +227,7 @@ func (h *Handler) saveSchedule(w http.ResponseWriter, r *http.Request) {
 	var items []selectedItem
 	if err := json.Unmarshal([]byte(jsonItems), &items); err != nil || len(items) == 0 {
 		slog.Error("error al deserializar selected_items_json", "error", err)
-		w.Header().Set("HX-Redirect", "/bad_form")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
@@ -225,14 +245,12 @@ func (h *Handler) saveSchedule(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		// FIX: deberia de dar un mensaje de que titulo no esta disponible
 		if errors.Is(err, scheduleSrvs.ErrTitleNotAvailable) {
-			w.Header().Set("HX-Redirect", "/bad_form")
-			utils.Redirect(w, r, "/bad_form")
+			render.Redirect(w, r, "/bad_form")
 			return
 		}
 
 		slog.Error("failed to create schedule via service", "error", err)
-		w.Header().Set("HX-Redirect", "/500")
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 		return
 	}
 
@@ -240,31 +258,19 @@ func (h *Handler) saveSchedule(w http.ResponseWriter, r *http.Request) {
 	cookie.SetLatestScheduleCookie(w, scheduleID, h.secureHTTP)
 
 	// 6. Redirect to dashboard (supports HTMX and native HTTP)
-	if r.Header.Get("HX-Request") == "true" {
-		w.Header().Set("HX-Redirect", "/dashboard")
-		w.WriteHeader(http.StatusOK)
-		return
-	}
-
-	utils.Redirect(w, r, "/dashboard")
+	render.Redirect(w, r, "/dashboard")
 }
 
 func (h *Handler) deleteSchedule(w http.ResponseWriter, r *http.Request) {
 	userID := utils.MustExtractUserID(r)
 	if userID == 0 {
-		if r.Header.Get("HX-Request") == "true" {
-			w.Header().Set("HX-Redirect", "/login")
-			w.WriteHeader(http.StatusOK)
-			return
-		}
-		utils.Redirect(w, r, "/login")
+		render.Redirect(w, r, "/login")
 		return
 	}
 
 	if err := r.ParseForm(); err != nil {
 		slog.Error("error al parsear formulario de eliminación", "error", err)
-		w.Header().Set("HX-Redirect", "/bad_form")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
@@ -272,16 +278,14 @@ func (h *Handler) deleteSchedule(w http.ResponseWriter, r *http.Request) {
 	idStr := r.Form.Get("id")
 	if idStr == "" {
 		slog.Error("id de horario no provisto para eliminación")
-		w.Header().Set("HX-Redirect", "/bad_form")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
 		slog.Error("id de horario inválido", "id", idStr, "error", err)
-		w.Header().Set("HX-Redirect", "/bad_form")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
@@ -293,31 +297,23 @@ func (h *Handler) deleteSchedule(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, scheduleSrvs.ErrPermissionDenied) {
 			slog.Error("permiso denegado para eliminar horario", "user_id", userID, "schedule_id", id)
-			w.Header().Set("HX-Redirect", "/403")
-			utils.Redirect(w, r, "/403")
+			render.Redirect(w, r, "/403")
 			return
 		}
 
 		slog.Error("falló la eliminación del horario", "schedule_id", id, "error", err)
-		w.Header().Set("HX-Redirect", "/500")
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 		return
 	}
 
 	// Redirect to dashboard (supports HTMX and native HTTP)
-	if r.Header.Get("HX-Request") == "true" {
-		w.Header().Set("HX-Redirect", "/dashboard")
-		w.WriteHeader(http.StatusOK)
-		return
-	}
-
-	utils.Redirect(w, r, "/dashboard")
+	render.Redirect(w, r, "/dashboard")
 }
 
 func (h *Handler) downloadPDF(w http.ResponseWriter, r *http.Request) {
 	userID := utils.MustExtractUserID(r)
 	if userID == 0 {
-		utils.Redirect(w, r, "/login")
+		render.Redirect(w, r, "/login")
 		return
 	}
 
@@ -325,14 +321,14 @@ func (h *Handler) downloadPDF(w http.ResponseWriter, r *http.Request) {
 	idStr := r.URL.Query().Get("id")
 	if idStr == "" {
 		slog.Error("id de horario no provisto para exportación a PDF")
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
 	scheduleID, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
 		slog.Error("id de horario inválido para PDF", "id", idStr, "error", err)
-		utils.Redirect(w, r, "/bad_form")
+		render.Redirect(w, r, "/bad_form")
 		return
 	}
 
@@ -344,12 +340,12 @@ func (h *Handler) downloadPDF(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		if errors.Is(err, scheduleSrvs.ErrPermissionDenied) {
 			slog.Error("permiso denegado para exportar PDF", "user_id", userID, "schedule_id", scheduleID)
-			utils.Redirect(w, r, "/403")
+			render.Redirect(w, r, "/403")
 			return
 		}
 
 		slog.Error("falló la obtención del horario para PDF", "schedule_id", scheduleID, "error", err)
-		utils.Redirect(w, r, "/500")
+		render.Redirect(w, r, "/500")
 		return
 	}
 
