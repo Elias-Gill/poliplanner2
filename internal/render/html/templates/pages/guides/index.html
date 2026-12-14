@@ -1,3 +1,5 @@
+<!-- REFACTOR: leer las guias disponibles de algun lado de forma automatica, que se genere esto de -->
+<!-- forma automatica en vez de tener que seguir agregando entradas de manera manual -->
 {{ define "custom_tags" }}
   <!-- Título y Descripción orientados a búsquedas de tutoriales y recursos -->
   <title>Centro de Guías y Ayuda Universitaria — PoliPlanner</title>
@@ -51,6 +53,7 @@
 
     <!-- Cards de guías -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- FIX: EL RANGE YA NO EXISTE, meter las guias dentro del html -->
       {{ range navGuides }}
         <a
           href="{{ .Href }}"
