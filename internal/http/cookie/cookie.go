@@ -36,7 +36,7 @@ func SetSessionCookie(w http.ResponseWriter, token auth.SessionID, secure bool) 
 		HttpOnly: true,
 		Secure:   secure,
 		SameSite: http.SameSiteLaxMode,
-		Expires:  time.Now().In(timezone.ParaguayTZ).Add(15 * 24 * time.Hour),
+		Expires:  timezone.Now().Add(15 * 24 * time.Hour),
 	})
 }
 

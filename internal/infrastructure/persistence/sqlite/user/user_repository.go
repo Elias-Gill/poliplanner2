@@ -4,10 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"log/slog"
+	"time"
 
+	"github.com/elias-gill/poliplanner2/internal/config/timezone"
 	txManager "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/tx_manager"
 	"github.com/elias-gill/poliplanner2/internal/model/user"
-	"log/slog"
 )
 
 type SqliteUserRepository struct {
@@ -69,7 +71,7 @@ func (s *SqliteUserRepository) Save(ctx context.Context, u *user.User) error {
 		u.Password,
 		u.Email,
 		u.RecoveryTokenHash,
-		u.RecoveryTokenExpiration,
+		formatNullableTime(u.RecoveryTokenExpiration),
 		u.RecoveryTokenUsed,
 	)
 
@@ -95,12 +97,14 @@ func (s SqliteUserRepository) GetByID(ctx context.Context, userID user.UserID) (
 	exec := txManager.GetExecutor(ctx, s.db)
 
 	u := &user.User{}
+	var recoveryExpiration sql.NullTime
 	err := exec.QueryRowContext(ctx, `
 		SELECT user_id, username, password, email,
 		       recovery_token_hash, recovery_token_expiration, recovery_token_used
 		FROM users WHERE user_id = ?`, userID).
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
-			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
+			&u.RecoveryTokenHash, &recoveryExpiration, &u.RecoveryTokenUsed)
+
 	if err == sql.ErrNoRows {
 		slog.Debug("UserID not found", "id", userID)
 		return nil, user.ErrUserNotFound
@@ -109,6 +113,10 @@ func (s SqliteUserRepository) GetByID(ctx context.Context, userID user.UserID) (
 		slog.Warn("Database error searching userID", "userID", userID, "error", err)
 		return nil, err
 	}
+	if recoveryExpiration.Valid {
+		expiration := timezone.FromDB(recoveryExpiration.Time)
+		u.RecoveryTokenExpiration = &expiration
+	}
 	return u, nil
 }
 
@@ -116,12 +124,14 @@ func (s SqliteUserRepository) GetByUsername(ctx context.Context, username string
 	exec := txManager.GetExecutor(ctx, s.db)
 
 	u := &user.User{}
+	var recoveryExpiration sql.NullTime
 	err := exec.QueryRowContext(ctx, `
 		SELECT u.user_id, u.username, u.password, u.email,
 		       u.recovery_token_hash, u.recovery_token_expiration, u.recovery_token_used
 		FROM users u WHERE u.username = ?`, username).
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
-			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
+			&u.RecoveryTokenHash, &recoveryExpiration, &u.RecoveryTokenUsed)
+
 	if err == sql.ErrNoRows {
 		slog.Debug("User not found", "username", username)
 		return nil, user.ErrUserNotFound
@@ -130,6 +140,10 @@ func (s SqliteUserRepository) GetByUsername(ctx context.Context, username string
 		slog.Warn("Database error searching user", "username", username, "error", err)
 		return nil, err
 	}
+	if recoveryExpiration.Valid {
+		expiration := timezone.FromDB(recoveryExpiration.Time)
+		u.RecoveryTokenExpiration = &expiration
+	}
 	return u, nil
 }
 
@@ -137,12 +151,14 @@ func (s SqliteUserRepository) GetByEmail(ctx context.Context, email string) (*us
 	exec := txManager.GetExecutor(ctx, s.db)
 
 	u := &user.User{}
+	var recoveryExpiration sql.NullTime
 	err := exec.QueryRowContext(ctx, `
 		SELECT user_id, username, password, email,
 		       recovery_token_hash, recovery_token_expiration, recovery_token_used
 		FROM users WHERE email = ?`, email).
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
-			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
+			&u.RecoveryTokenHash, &recoveryExpiration, &u.RecoveryTokenUsed)
+
 	if err == sql.ErrNoRows {
 		slog.Debug("Email not found", "email", email)
 		return nil, user.ErrUserNotFound
@@ -151,6 +167,10 @@ func (s SqliteUserRepository) GetByEmail(ctx context.Context, email string) (*us
 		slog.Warn("Database error searching email", "email", email, "error", err)
 		return nil, err
 	}
+	if recoveryExpiration.Valid {
+		expiration := timezone.FromDB(recoveryExpiration.Time)
+		u.RecoveryTokenExpiration = &expiration
+	}
 	return u, nil
 }
 
@@ -158,12 +178,14 @@ func (s SqliteUserRepository) GetByRecoveryToken(ctx context.Context, token stri
 	exec := txManager.GetExecutor(ctx, s.db)
 
 	u := &user.User{}
+	var recoveryExpiration sql.NullTime
 	err := exec.QueryRowContext(ctx, `
 		SELECT user_id, username, password, email,
 		recovery_token_hash, recovery_token_expiration, recovery_token_used
 		FROM users WHERE recovery_token_hash = ?`, token).
 		Scan(&u.ID, &u.Username, &u.Password, &u.Email,
-			&u.RecoveryTokenHash, &u.RecoveryTokenExpiration, &u.RecoveryTokenUsed)
+			&u.RecoveryTokenHash, &recoveryExpiration, &u.RecoveryTokenUsed)
+
 	if err == sql.ErrNoRows {
 		slog.Debug("Token not found", "token", token)
 		return nil, user.ErrInvalidToken
@@ -172,5 +194,17 @@ func (s SqliteUserRepository) GetByRecoveryToken(ctx context.Context, token stri
 		slog.Warn("Database error searching token", "token", token, "error", err)
 		return nil, err
 	}
+	if recoveryExpiration.Valid {
+		expiration := timezone.FromDB(recoveryExpiration.Time)
+		u.RecoveryTokenExpiration = &expiration
+	}
 	return u, nil
+}
+
+func formatNullableTime(t *time.Time) any {
+	if t == nil {
+		return nil
+	}
+
+	return timezone.FormatDB(*t)
 }

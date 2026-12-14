@@ -27,7 +27,7 @@ func NewSchedule(owner user.UserID, description string, courses []academic.Cours
 	return &Schedule{
 		Owner:     owner,
 		Title:     description,
-		CreatedAt: time.Now().In(timezone.ParaguayTZ),
+		CreatedAt: timezone.Now(),
 		Courses:   courses,
 	}, nil
 }

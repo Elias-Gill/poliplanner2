@@ -88,7 +88,7 @@ func extractPeriodFromFilename(filename string) academic.YearSemester {
 	}
 
 	// If not found anything, then use the local date
-	now := time.Now().In(timezone.ParaguayTZ)
+	now := timezone.Now()
 	month := now.Month()
 
 	if month >= time.August {

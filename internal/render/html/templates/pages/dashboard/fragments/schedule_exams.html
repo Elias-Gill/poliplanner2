@@ -80,7 +80,6 @@
         </div>
       {{ end }}
     </div>
-
   </div>
 {{ end }}
 
@@ -122,17 +121,17 @@
               </span>
             </div>
             <div
-                class="inline-flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-500 font-normal">
-                <span
+              class="inline-flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-500 font-normal">
+              <span
                 >Aula:
-                    {{ if $e.Room }}
-                    {{ $e.Room }}
-                    {{ else if or (eq $type "partial1") (eq $type "partial2") }}
-                    en aula de clases
-                    {{ else }}
-                    a confirmar
-                    {{ end }}</span
-                >
+                {{ if $e.Room }}
+                  {{ $e.Room }}
+                {{ else if or (eq $type "partial1") (eq $type "partial2") }}
+                  en aula de clases
+                {{ else }}
+                  a confirmar
+                {{ end }}</span
+              >
             </div>
 
             {{ if $e.Revision }}

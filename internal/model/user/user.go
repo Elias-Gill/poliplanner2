@@ -124,7 +124,7 @@ func (u *User) AuthenticatePassword(rawPassword string) error {
 // and marks it as unused. Returns the generated token string.
 func (u *User) SetupRecovery() string {
 	token := newRecoveryToken()
-	expiration := time.Now().In(timezone.ParaguayTZ).Add(15 * time.Minute)
+	expiration := timezone.Now().Add(15 * time.Minute)
 
 	u.RecoveryTokenExpiration = &expiration
 	u.RecoveryTokenHash = &token
@@ -137,7 +137,7 @@ func (u *User) SetupRecovery() string {
 // and marks the token as used. Returns ErrInvalidToken if the token is expired or already used.
 func (u *User) ConfirmRecovery(newPassword string) error {
 	// Check expiration and usage
-	if u.RecoveryTokenUsed || u.RecoveryTokenExpiration.Before(time.Now().In(timezone.ParaguayTZ)) {
+	if u.RecoveryTokenUsed || u.RecoveryTokenExpiration.Before(timezone.Now()) {
 		return ErrInvalidToken
 	}
 

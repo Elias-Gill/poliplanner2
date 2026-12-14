@@ -6,12 +6,11 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/elias-gill/poliplanner2/internal/config/timezone"
 	txManager "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/tx_manager"
 	"github.com/elias-gill/poliplanner2/internal/model/academic"
 	"github.com/elias-gill/poliplanner2/internal/model/excel"
 )
-
-const dbTimeLayout = "2006-01-02 15:04:05"
 
 type SQLiteExcelRepository struct {
 	db *sql.DB
@@ -39,7 +38,7 @@ func (r *SQLiteExcelRepository) SaveVersion(ctx context.Context, version *excel.
 		version.Name,
 		version.URL,
 		formatNullableTime(version.SourceDate),
-		version.ParsedAt.Format(dbTimeLayout),
+		timezone.FormatDB(version.ParsedAt),
 		version.ParsedSheets,
 		nullablePeriod(version.PeriodID),
 	)
@@ -87,7 +86,7 @@ func (r *SQLiteExcelRepository) ListVersions(ctx context.Context, kind excel.Sou
 	for rows.Next() {
 		v := &excel.SheetVersion{}
 		var sourceType string
-		var sourceDate, parsedAt sql.NullString
+		var sourceDate, parsedAt sql.NullTime
 		var periodID sql.NullInt64
 
 		err := rows.Scan(
@@ -178,8 +177,8 @@ func (r *SQLiteExcelRepository) SaveAudit(ctx context.Context, audit *excel.Pars
 		audit.Name,
 		audit.URL,
 		formatNullableTime(audit.SourceDate),
-		audit.StartedAt.Format(dbTimeLayout),
-		audit.FinishedAt.Format(dbTimeLayout),
+		timezone.FormatDB(audit.StartedAt),
+		timezone.FormatDB(audit.FinishedAt),
 		boolToInt(audit.Succeeded),
 		audit.Error,
 		audit.ParsedSheets,
@@ -240,7 +239,7 @@ func (r *SQLiteExcelRepository) listAudit(ctx context.Context, kind excel.Source
 		a := &excel.ParseAudit{}
 		var versionID sql.NullInt64
 		var sourceType string
-		var sourceDate, startedAt, finishedAt sql.NullString
+		var sourceDate, startedAt, finishedAt sql.NullTime
 		var success int
 		var errorMessage sql.NullString
 
@@ -291,24 +290,15 @@ func formatNullableTime(t time.Time) any {
 		return nil
 	}
 
-	return t.Format(dbTimeLayout)
+	return timezone.FormatDB(t)
 }
 
-func parseDBTime(value sql.NullString) time.Time {
+func parseDBTime(value sql.NullTime) time.Time {
 	if !value.Valid {
 		return time.Time{}
 	}
 
-	parsed, err := time.Parse(dbTimeLayout, value.String)
-	if err != nil {
-		parsed, err = time.Parse(time.RFC3339, value.String)
-	}
-
-	if err != nil {
-		return time.Time{}
-	}
-
-	return parsed
+	return timezone.FromDB(value.Time)
 }
 
 func nullablePeriod(id academic.PeriodID) any {

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/elias-gill/poliplanner2/internal/config/timezone"
 	txManager "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/tx_manager"
 	"github.com/elias-gill/poliplanner2/internal/model/excel"
 )
@@ -22,7 +23,7 @@ func NewSyncRepository(db *sql.DB) *SQLiteSyncRepository {
 func (s *SQLiteSyncRepository) GetSyncState(ctx context.Context, kind excel.SourceType) (*excel.SyncState, error) {
 	exec := txManager.GetExecutor(ctx, s.db)
 
-	var lastSearch, lastSync sql.NullString
+	var lastSearch, lastSync sql.NullTime
 
 	err := exec.QueryRowContext(
 		ctx,
@@ -41,20 +42,12 @@ func (s *SQLiteSyncRepository) GetSyncState(ctx context.Context, kind excel.Sour
 	state := &excel.SyncState{SourceType: kind}
 
 	if lastSearch.Valid {
-		t, err := time.Parse(time.RFC3339, lastSearch.String)
-		if err != nil {
-			return nil, fmt.Errorf("parse last search attempt %q: %w", lastSearch.String, err)
-		}
-
+		t := timezone.FromDB(lastSearch.Time)
 		state.LastSearchAt = &t
 	}
 
 	if lastSync.Valid {
-		t, err := time.Parse(time.RFC3339, lastSync.String)
-		if err != nil {
-			return nil, fmt.Errorf("parse last sync attempt %q: %w", lastSync.String, err)
-		}
-
+		t := timezone.FromDB(lastSync.Time)
 		state.LastSyncAt = &t
 	}
 
@@ -80,7 +73,7 @@ func (s *SQLiteSyncRepository) setAttempt(ctx context.Context, kind excel.Source
 		ON CONFLICT(source_type) DO UPDATE SET %[1]s = excluded.%[1]s
 		`, column),
 		string(kind),
-		t.Format(time.RFC3339),
+		timezone.FormatDB(t),
 	)
 	if err != nil {
 		return fmt.Errorf("upsert %s: %w", column, err)

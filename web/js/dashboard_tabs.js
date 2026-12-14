@@ -10,7 +10,6 @@
     document.querySelectorAll("[data-dash-view]").forEach(function (button) {
       var active = button.dataset.dashView === view;
       button.setAttribute("aria-pressed", String(active));
-      button.classList.toggle("dash-tab-active", active);
     });
 
     document.querySelectorAll("[data-dash-panel]").forEach(function (panel) {
@@ -37,7 +36,6 @@
     document.querySelectorAll("[data-dash-subview]").forEach(function (button) {
       var active = button.dataset.dashSubview === view;
       button.setAttribute("aria-pressed", String(active));
-      button.classList.toggle("dash-subtab-active", active);
     });
 
     document.querySelectorAll("[data-dash-subpanel]").forEach(function (panel) {

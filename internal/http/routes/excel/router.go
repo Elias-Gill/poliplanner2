@@ -187,7 +187,7 @@ func (h *Handler) handleUpload(w http.ResponseWriter, r *http.Request) {
 		Name:     name,
 		URI:      downloadURL,
 		Semester: semester,
-		Date:     uploadDate.In(timezone.ParaguayTZ),
+		Date:     uploadDate,
 	}
 
 	if err := h.persistSource(r.Context(), kind, file, hasFile, meta); err != nil {
@@ -245,7 +245,7 @@ func parseSemester(raw string) (academic.YearSemester, error) {
 }
 
 func parseUploadDate(raw string) (time.Time, error) {
-	date, err := time.Parse("2006-01-02", strings.TrimSpace(raw))
+	date, err := time.ParseInLocation(timezone.DateLayout, strings.TrimSpace(raw), timezone.ParaguayTZ)
 	if err != nil {
 		return time.Time{}, errors.New("Invalid date format, expected YYYY-MM-DD")
 	}

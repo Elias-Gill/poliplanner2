@@ -25,7 +25,7 @@ func (p *PeriodService) ListPeriods(ctx context.Context) ([]academic.Period, err
 }
 
 func (p *PeriodService) CalculateCurrentPeriod(ctx context.Context) (academic.PeriodID, error) {
-	period := p.NewPeriodFromTime(time.Now().In(timezone.ParaguayTZ))
+	period := p.NewPeriodFromTime(timezone.Now())
 
 	id, err := p.periodRepo.Upsert(ctx, period)
 	if err != nil {

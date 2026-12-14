@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
+	"github.com/elias-gill/poliplanner2/internal/config/timezone"
 	txManager "github.com/elias-gill/poliplanner2/internal/infrastructure/persistence/sqlite/tx_manager"
 	"github.com/elias-gill/poliplanner2/internal/model/auth"
 )
@@ -37,13 +38,14 @@ func (s SqliteAuthRepository) Get(ctx context.Context, token auth.SessionID) (*a
 
 	var ses auth.Session
 	var sessionToken string
+	var createdAt, expiresAt, lastUsedAt sql.NullTime
 
 	err := row.Scan(
 		&sessionToken,
 		&ses.User,
-		&ses.CreatedAt,
-		&ses.Expiration,
-		&ses.LastUse,
+		&createdAt,
+		&expiresAt,
+		&lastUsedAt,
 	)
 
 	if err != nil {
@@ -55,6 +57,16 @@ func (s SqliteAuthRepository) Get(ctx context.Context, token auth.SessionID) (*a
 	}
 
 	ses.ID = auth.SessionID(sessionToken)
+
+	if createdAt.Valid {
+		ses.CreatedAt = timezone.FromDB(createdAt.Time)
+	}
+	if expiresAt.Valid {
+		ses.Expiration = timezone.FromDB(expiresAt.Time)
+	}
+	if lastUsedAt.Valid {
+		ses.LastUse = timezone.FromDB(lastUsedAt.Time)
+	}
 
 	return &ses, nil
 }
@@ -82,9 +94,9 @@ func (s SqliteAuthRepository) Save(ctx context.Context, ses *auth.Session) error
 		query,
 		ses.ID,
 		ses.User,
-		ses.Expiration,
-		ses.CreatedAt,
-		ses.LastUse,
+		timezone.FormatDB(ses.Expiration),
+		timezone.FormatDB(ses.CreatedAt),
+		timezone.FormatDB(ses.LastUse),
 	)
 
 	return err

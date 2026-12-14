@@ -53,7 +53,7 @@
 
     <!-- Cards de guías -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <!-- FIX: EL RANGE YA NO EXISTE, meter las guias dentro del html -->
+      <!-- FIX: EL RANGE YA NO EXISTE, meter las guias dentro del html -->
       {{ range navGuides }}
         <a
           href="{{ .Href }}"
@@ -82,7 +82,12 @@
           <span
             class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
             Leer guía
-            <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+            <svg
+              width="1em"
+              height="1em"
+              fill="currentColor"
+              viewBox="0 0 16 16"
+              aria-hidden="true">
               <path
                 fill-rule="evenodd"
                 d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8" />
