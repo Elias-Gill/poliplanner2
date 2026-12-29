@@ -24,7 +24,7 @@
     {{ template "components/head_scripts" . }}
 
 
-    <!-- Scripts y Estilos Específicos de cada Página -->
+    <!-- Scripts y Estilos Específicos de Cada Página -->
     {{ block "custom_head" . }}{{ end }}
   </head>
   <body
@@ -33,13 +33,11 @@
 
 
     <div
-      class="app-shell flex overflow-hidden bg-gray-50 dark:bg-black"
-      x-data="{ sidebarOpen: false }">
+      class="app-shell flex overflow-hidden bg-gray-50 dark:bg-black">
       {{ template "components/sidebar" . }}
 
-
-      <div class="flex flex-col flex-1 overflow-hidden">
-        <!-- Header Móvil Modular -->
+      <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
+        <!-- Header -->
         {{ template "components/navbar" . }}
 
 
@@ -48,6 +46,9 @@
           class="app-scroll flex-1 overflow-y-auto p-5 md:p-6 lg:px-10 lg:py-9 bg-gray-50 dark:bg-black">
           {{ block "content" . }}{{ end }}
         </main>
+
+        <!-- Navegación inferior (mobile) -->
+        {{ template "components/bottom_nav" . }}
       </div>
     </div>
 
