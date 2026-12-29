@@ -44,23 +44,22 @@
       </h1>
       <p
         class="mt-2 text-sm text-gray-500 dark:text-zinc-400 leading-relaxed max-w-2xl">
-        Utilidades interactivas diseñadas para ayudarte en el seguimiento de tu
-        vida académica.
+        Algunas utilidades para ayudarte durante tu vida académica.
       </p>
     </div>
 
     <!-- Cards de herramientas -->
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <!-- FIX: volver a poner dentro del html directamente  -->
       <!-- EL RANGE DESAPARECIO -->
       {{ range navTools }}
         <a
           href="{{ .Href }}"
-          class="card group flex flex-col gap-2.5 p-4 hover:border-primary-400 dark:hover:border-primary-500 transition-colors">
-          <div class="flex flex-wrap items-center gap-2.5">
+          class="card group flex flex-col gap-2 p-3.5 hover:border-primary-400 dark:hover:border-primary-500 transition-colors">
+          <div class="flex items-center gap-2.5">
             <span
-              class="flex items-center justify-center w-8 h-8 rounded-xs bg-primary-50 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 group-hover:bg-primary-100 dark:group-hover:bg-primary-900/60 transition-colors">
+              class="flex items-center justify-center shrink-0 w-7 h-7 border border-[var(--app-line)] rounded-sm bg-[var(--app-surface-muted)] text-primary-600 dark:text-primary-400">
               <svg
                 class="w-4 h-4"
                 fill="none"
@@ -72,15 +71,15 @@
               </svg>
             </span>
             <h2
-              class="text-sm font-semibold text-gray-900 dark:text-zinc-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+              class="text-sm font-semibold text-[var(--app-text)] group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
               {{ .Title }}
             </h2>
           </div>
-          <p class="text-xs text-gray-500 dark:text-zinc-400 leading-relaxed">
+          <p class="text-xs text-[var(--app-text-muted)] leading-relaxed">
             {{ .Description }}
           </p>
           <span
-            class="mt-auto text-xs font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
+            class="mt-auto text-[11px] font-medium text-primary-600 dark:text-primary-400 flex items-center gap-1 group-hover:gap-2 transition-all">
             Abrir herramienta
             <svg
               width="1em"
