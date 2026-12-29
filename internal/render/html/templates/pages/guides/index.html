@@ -36,6 +36,10 @@
   </script>
 {{ end }}
 
+{{ define "custom_head" }}
+  <script src="/static/js/gallery_search.js?1" defer></script>
+{{ end }}
+
 {{ define "content" }}
   <div class="max-w-7xl mx-auto">
     <!-- Header de sección -->
@@ -51,11 +55,39 @@
     </div>
 
     <!-- Cards de guías -->
-    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mb-4 max-w-md">
+      <label for="gallery-search" class="sr-only">Buscar guía</label>
+      <div class="relative">
+        <span
+          class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400 dark:text-zinc-500">
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+        </span>
+        <input
+          id="gallery-search"
+          type="search"
+          placeholder="Buscar guía..."
+          autocomplete="off"
+          class="field-input pl-10" />
+      </div>
+    </div>
+
+    <div id="gallery-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <!-- FIX: EL RANGE YA NO EXISTE, meter las guias dentro del html -->
       {{ range navGuides }}
         <a
           href="{{ .Href }}"
+          data-search="{{ .Title }} {{ .Description }}"
           class="card group flex flex-col gap-2 p-3.5 hover:border-primary-400 dark:hover:border-primary-500 transition-colors">
           <div class="flex items-center gap-2.5">
             <span
@@ -94,6 +126,19 @@
           </span>
         </a>
       {{ end }}
+    </div>
+
+    <div
+      id="gallery-empty"
+      class="card p-6 text-center text-xs text-gray-500 dark:text-zinc-400"
+      style="display: none">
+      No se encontraron resultados para tu búsqueda.
+      <button
+        id="gallery-clear"
+        type="button"
+        class="mt-2 block mx-auto font-semibold text-primary-600 dark:text-primary-400 hover:underline">
+        Limpiar búsqueda
+      </button>
     </div>
   </div>
 {{ end }}
