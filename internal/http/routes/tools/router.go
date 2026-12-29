@@ -26,7 +26,8 @@ type excelListPageData struct {
 }
 
 type courseOfferingHistoryPageData struct {
-	Careers []*academicModel.Career
+	Careers  []*academicModel.Career
+	Subjects []academicModel.CurriculumSubjectItem
 }
 
 type subjectsSelectData struct {
