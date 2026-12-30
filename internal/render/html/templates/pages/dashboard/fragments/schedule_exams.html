@@ -96,6 +96,7 @@
 
       <div
         id="exam-card-{{ $prefix }}-{{ $i }}"
+        data-course="{{ $e.CourseName }}"
         data-exam-iso="{{ $e.ISODate }}"
         data-exam-date="{{ $e.Date }}"
         data-exam-course="{{ $e.CourseName }}"
@@ -108,7 +109,7 @@
                cursor-pointer transition-colors">
         <div class="min-w-0 flex-1 space-y-1.5">
           <div
-            class="text-xs font-semibold text-gray-900 dark:text-zinc-100 truncate pr-2">
+            class="text-xs font-semibold text-[var(--course-text,var(--app-text))] truncate pr-2">
             {{ $e.CourseName }}
           </div>
 

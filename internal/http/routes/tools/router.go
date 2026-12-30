@@ -69,6 +69,9 @@ func NewHandler(
 	r.MustRegister("calculator", render.Options{Files: []string{"pages/tools/calculator.html"}})
 	r.MustRegister("interactive_graph", render.Options{Files: []string{"pages/tools/interactive_graph.html"}})
 	r.MustRegister("excel_list", render.Options{Files: []string{"pages/tools/excel_list.html"}})
+	r.MustRegister("excel_versions_info", render.Options{
+		Files: []string{"pages/tools/fragments/excel_versions_info.html"},
+	})
 	r.MustRegister("course_offering_history", render.Options{
 		Files: []string{
 			"pages/tools/course_offering_history.html",
@@ -112,6 +115,7 @@ func (h *Handler) Route() chi.Router {
 	r.Get("/teacher-history/timeline", h.getTeacherTimeline)
 
 	r.Get("/excel-list", h.excelList)
+	r.Get("/excel-versions", h.excelVersionsInfo)
 
 	return r
 }
@@ -163,6 +167,31 @@ func (h *Handler) excelList(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.tmpl.Render(w, r, http.StatusOK, "excel_list", "", data); err != nil {
 		slog.Error("Cannot render excel_list template", "error", err)
+	}
+}
+
+type excelVersionsInfoData struct {
+	ScheduleVersion *excelModel.SheetVersion
+	LabVersion      *excelModel.SheetVersion
+}
+
+func (h *Handler) excelVersionsInfo(w http.ResponseWriter, r *http.Request) {
+	data := excelVersionsInfoData{}
+
+	if scheduleVersion, err := h.excelService.LatestVersion(r.Context(), excelModel.SourceTypeSchedule); err != nil {
+		slog.Error("Error fetching latest schedule excel version", "error", err)
+	} else {
+		data.ScheduleVersion = scheduleVersion
+	}
+
+	if labVersion, err := h.excelService.LatestVersion(r.Context(), excelModel.SourceTypeLab); err != nil {
+		slog.Error("Error fetching latest lab excel version", "error", err)
+	} else {
+		data.LabVersion = labVersion
+	}
+
+	if err := h.tmpl.Render(w, r, http.StatusOK, "excel_versions_info", "fragments/excel_versions_info", data); err != nil {
+		slog.Error("Cannot render excel versions info fragment", "error", err)
 	}
 }
 

@@ -2,23 +2,30 @@
   <header
     class="flex items-center justify-between gap-2 px-4 py-2.5 md:px-8 border-b border-gray-200 dark:border-gray-800 z-30 bg-white dark:bg-zinc-800 text-gray-800 dark:text-gray-200 shadow-sm">
     <div class="flex items-center gap-2 min-w-0">
-      <a href="/dashboard" class="flex items-center gap-2 shrink-0 group md:hidden">
-        <span
-          class="w-7 h-7 rounded-sm bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 flex items-center justify-center shadow-sm">
-          <img
-            src="/static/favicon.ico"
-            class="w-5 h-5 object-contain"
-            alt="Logo PoliPlanner" />
-        </span>
-        <span
-          class="inline text-xs sm:text-sm font-bold tracking-tight text-gray-800 dark:text-gray-100 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-          PoliPlanner
-        </span>
-      </a>
+      <button
+        type="button"
+        @click="sidebarOpen = !sidebarOpen"
+        :aria-expanded="sidebarOpen"
+        aria-controls="desktop-sidebar"
+        aria-label="Abrir menú"
+        class="inline-flex items-center justify-center p-1.5 -ml-1 rounded-sm text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-zinc-700 hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
+        <svg
+          class="w-5 h-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
 
-      <!-- Breadcrumbs escritorio -->
+      <!-- Breadcrumbs -->
       <nav
-        class="hidden md:flex items-center gap-2 text-xs"
+        class="flex items-center gap-2 text-xs min-w-0"
         id="header-breadcrumbs"
         aria-label="Navegación secundaria">
         <a

@@ -1,17 +1,20 @@
 {{ define "components/head_scripts" }}
   <!-- Theme Toggler -->
-  <script src="/static/js/theme_bootstrap.js?2"></script>
-  <script src="/static/js/theme_toggle.js?2" defer></script>
+  <script src="/static/js/theme_bootstrap.js?3"></script>
+  <script src="/static/js/theme_toggle.js?3" defer></script>
 
   <!-- Alpine JS -->
-  <script defer src="/static/vendor/alpinejs/collapse/collapse.min.js"></script>
-  <script src="/static/vendor/alpinejs/alpine.min.js" defer></script>
+  <script defer src="/static/vendor/alpinejs/collapse/collapse.min.js?1"></script>
+  <script src="/static/vendor/alpinejs/alpine.min.js?1" defer></script>
+
+  <!-- HTMX -->
+  <script src="/static/vendor/htmx/htmx.min.js?1" defer></script>
 
   <!-- Services Initializers -->
-  <script src="/static/js/worker_initializer.js"></script>
-  <script src="/static/js/versions_banner.js"></script>
-  <script src="/static/js/news_redirect.js"></script>
+  <script src="/static/js/worker_initializer.js?1"></script>
+  <script src="/static/js/versions_banner.js?1"></script>
+  <script src="/static/js/news_redirect.js?1"></script>
 
   <!-- Stylesheets -->
-  <link rel="stylesheet" href="/static/css/output.css?16" />
+  <link rel="stylesheet" href="/static/css/output.css?17" />
 {{ end }}
